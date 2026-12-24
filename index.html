@@ -28,11 +28,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- ?v bumped whenever style.css or script.js changes, so browsers holding a
      cached copy pick up the new version. -->
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 
 <!-- Set before first paint so scroll-reveal blocks never flash in and out. -->
 <script>document.documentElement.classList.add('js');</script>
@@ -81,7 +80,7 @@
   <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
 </svg>
 
-<div class="clair-site" id="top">
+<div class="clair-site fx-home" id="top" data-tone="paper">
 
 <div class="announcement">
   <span class="announcement-dot"></span> Oral care routine, made simple
@@ -156,260 +155,176 @@
 
 <main>
 
-<section class="hero section-shell">
-  <div class="hero-copy">
-    <p class="eyebrow reveal reveal-1">SensiClair · Enamel Care + Whitening</p>
-    <h1 class="hero-title reveal reveal-2">Good care<br><em>looks good.</em></h1>
-    <p class="hero-text reveal reveal-3">Nano-hydroxyapatite and theobromine, with xylitol and a breezy mint finish — in a 60&nbsp;g pump that gives you the same dose every morning. The everyday toothpaste the rest of the range is built around.</p>
-    <div class="hero-actions reveal reveal-4">
-      <a class="button button-primary" href="#featured">Meet SensiClair <svg width="17" height="17" aria-hidden="true"><use href="#i-dr"/></svg></a>
-      <a class="text-link" href="#science">Why it works <svg width="15" height="15" aria-hidden="true"><use href="#i-dr"/></svg></a>
+<!-- Hero. The canvas is painted by script.js (fluid colour field); without it
+     the CSS gradient underneath is what shows. -->
+<section class="fx-hero" data-tone="paper">
+  <canvas class="fluid" data-fluid="#dff1f1,#8fd3cf,#f1faf7" aria-hidden="true"></canvas>
+  <div class="fx-shell fx-hero-copy">
+    <h1 class="fx-display"><span class="line"><span>Good care</span></span> <span class="line"><span>looks good.</span></span></h1>
+    <div class="fx-hero-row">
+      <p>Nano-hydroxyapatite and theobromine, with xylitol and a breezy mint finish — in a 60&nbsp;g pump that gives you the same dose every morning. The everyday toothpaste the rest of the range is built around.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#featured">Meet SensiClair <svg width="17" height="17" aria-hidden="true"><use href="#i-dr"/></svg></a>
+        <a class="text-link" href="#science">Why it works <svg width="15" height="15" aria-hidden="true"><use href="#i-dr"/></svg></a>
+      </div>
     </div>
   </div>
-  <div class="hero-art reveal reveal-3">
-    <!-- The decorative sun/grid/orbit layers the panel used behind a floating
-         pack shot are dropped here: over a photograph they read as noise. The
-         sticker and mini-card stay as overlays. -->
-    <figure class="hero-photo">
+  <div class="fx-bloom" data-progress="bloom">
+    <figure class="fx-bloom-frame">
       <img src="official/clair-lifestyle.webp" alt="A woman at home holding a bottle of Clair SensiClair Enamel Care and Whitening toothpaste" width="1400" height="918" fetchpriority="high">
+      <a class="fx-tag" href="/products/sensiclair-enamel-care-whitening/"><strong>SensiClair Enamel Care</strong><span>4 in 1 formula</span><svg width="18" height="18" aria-hidden="true"><use href="#i-ur"/></svg></a>
     </figure>
-    <div class="hero-sticker hero-sticker-word">4 in 1<br><span>formula</span></div>
-    <a class="hero-mini-card" href="range.html#toothpaste">
-      <span>Now featured</span>
-      <strong>SensiClair<br>Enamel Care</strong>
-      <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg>
-    </a>
-  </div>
-  <!-- The two labels that flanked this rule are gone; the rule runs the full
-       width on its own. -->
-  <div class="hero-bottom reveal reveal-4">
-    <span class="hero-rule"></span>
   </div>
 </section>
 
-<section class="marquee-band" aria-label="Clair product range">
-  <!-- Four identical passes of the range. The keyframe shifts the track by a
-       quarter of its width, which is exactly one pass, so the loop has no
-       seam - and one pass stays wider than the viewport, so no gap opens at
-       the end of the run. -->
-  <div class="marquee-track">
-    <span>Devices</span><b aria-hidden="true">+</b>
-    <span>Whitening</span><b aria-hidden="true">+</b>
-    <span>Toothpaste</span><b aria-hidden="true">+</b>
-    <span>Toothbrushes</span><b aria-hidden="true">+</b>
-    <span>Floss &amp; interdental</span><b aria-hidden="true">+</b>
-    <span>Tongue care</span><b aria-hidden="true">+</b>
-    <span>Orthodontic</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Devices</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Whitening</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Toothpaste</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Toothbrushes</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Floss &amp; interdental</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Tongue care</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Orthodontic</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Devices</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Whitening</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Toothpaste</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Toothbrushes</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Floss &amp; interdental</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Tongue care</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Orthodontic</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Devices</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Whitening</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Toothpaste</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Toothbrushes</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Floss &amp; interdental</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Tongue care</span><b aria-hidden="true">+</b>
-    <span aria-hidden="true">Orthodontic</span><b aria-hidden="true">+</b>
-  </div>
+<!-- Drifts on its own and leans into the scroll. script.js clones the list, so
+     the markup carries the range once. -->
+<section class="fx-ticker" aria-label="Clair product range" data-tone="paper">
+  <ul class="fx-ticker-track">
+    <li><a href="range.html#devices">Devices</a></li>
+    <li><a href="range.html#whitening">Whitening</a></li>
+    <li><a href="range.html#toothpaste">Toothpaste</a></li>
+    <li><a href="range.html#brushes">Toothbrushes</a></li>
+    <li><a href="range.html#floss">Floss &amp; interdental</a></li>
+    <li><a href="range.html#tongue">Tongue care</a></li>
+    <li><a href="range.html#ortho">Orthodontic</a></li>
+  </ul>
 </section>
 
-<section class="intro section-shell" id="thinking">
-  <div class="intro-heading">
-    <p class="eyebrow">01 / The Clair idea</p>
-    <h2>Oral care should be<br><em>clear by design.</em></h2>
-  </div>
-  <div class="intro-copy">
-    <p>Clair keeps it simple: high-intent ingredients, comfortable to use, in a routine you will actually keep up. No peroxide, no guesswork.</p>
-  </div>
-  <figure class="intro-object reveal reveal-2">
+<section class="fx-idea fx-shell" id="thinking" data-tone="paper">
+  <h2 class="fx-idea-title">Oral care should be clear by design.</h2>
+  <p class="fx-statement" data-words>Clair keeps it simple: high-intent ingredients, comfortable to use, in a routine you will actually keep up. No peroxide, no guesswork.</p>
+  <figure class="fx-idea-photo" data-rise>
     <img src="official/serum-in-hand.webp" alt="A woman in a bathroom holding up a 30 ml bottle of Clair Whitening Tooth Serum" loading="lazy" width="1300" height="866">
   </figure>
-  <!-- One rule across both columns, closing the section under the copy and the
-       photograph alike. -->
-  <p class="intro-foot"><a class="text-link" href="#science">See why it works <svg width="15" height="15" aria-hidden="true"><use href="#i-dr"/></svg></a></p>
 </section>
 
-<section class="featured section-shell" id="featured">
-  <div class="featured-head">
-    <div>
-      <p class="eyebrow">02 / The favourites</p>
-      <h2>Start here.</h2>
-    </div>
-    <p class="featured-note">Four products that do the most for a daily routine — brighten, strengthen, clean deeper.</p>
-  </div>
+<!-- The favourites. Plain stacked articles by default; with motion allowed,
+     script.js pins the stage and lets the scroll swap one for the next. -->
+<section class="fx-stage" id="featured" aria-labelledby="featured-title" data-tone="paper">
+  <div class="fx-stage-pin">
+    <canvas class="fluid" aria-hidden="true"></canvas>
+    <h2 class="fx-stage-title" id="featured-title">Start here</h2>
 
-  <div class="featured-grid">
-
-    <article class="feature-card">
-      <div class="feature-media visual-violet">
-        <img src="official/cr310-whitening-serum.webp" alt="Clair Whitening Tooth Serum, purple colour-correcting daily serum" loading="lazy" width="420" height="340">
-      </div>
-      <div class="feature-body">
-        <p class="feature-kicker">Whitening · CR310</p>
-        <h3>Whitening Tooth Serum</h3>
-        <p class="feature-lede">Two pumps on the brush, thirty seconds to blend. V34 purple pigments cancel yellow tones on contact, so the difference shows from the first try.</p>
-        <ul class="feature-chips">
-          <li>V34 colour correction</li>
-          <li>Peroxide-free</li>
-          <li>Purple mint</li>
-        </ul>
-        <a class="text-link" href="range.html#whitening">See whitening <svg width="15" height="15" aria-hidden="true"><use href="#i-ur"/></svg></a>
-      </div>
-    </article>
-
-    <article class="feature-card">
-      <div class="feature-media visual-mint">
-        <img src="official/cr320-sensiclair-enamel.webp" alt="Clair SensiClair Enamel Care and Whitening toothpaste in a 60 g pump bottle" loading="lazy" width="420" height="340">
-      </div>
-      <div class="feature-body">
-        <p class="feature-kicker">Toothpaste · CR320</p>
+    <article class="fx-panel is-active" id="stage-sensiclair" data-colors="#cdeadb,#7fc7a4,#effaf3">
+      <div class="fx-panel-text">
         <h3>SensiClair Enamel Care + Whitening</h3>
-        <p class="feature-lede">Nano-hydroxyapatite — a mineral the body already recognises — with theobromine and xylitol, in a pump that gives you the same dose every time.</p>
-        <ul class="feature-chips">
-          <li>Nano-hydroxyapatite</li>
-          <li>Xylitol</li>
-          <li>60 g pump</li>
-        </ul>
-        <a class="text-link" href="range.html#toothpaste">See toothpaste <svg width="15" height="15" aria-hidden="true"><use href="#i-ur"/></svg></a>
+        <p>Nano-hydroxyapatite — a mineral the body already recognises — with theobromine and xylitol, in a pump that gives you the same dose every time.</p>
+        <a class="button button-ink" href="/products/sensiclair-enamel-care-whitening/">See SensiClair <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg></a>
       </div>
+      <div class="fx-panel-pack"><img src="official/cr320-sensiclair-enamel.webp" alt="Clair SensiClair Enamel Care and Whitening toothpaste in a 60 g pump bottle" loading="lazy" width="366" height="640"></div>
+      <div class="fx-panel-fact"><p class="fx-figure">60 g</p><p>pump, the same dose every time</p><ul><li>Nano-hydroxyapatite</li><li>Theobromine</li><li>Xylitol</li></ul></div>
     </article>
 
-    <article class="feature-card">
-      <div class="feature-media visual-ink">
-        <img src="official/soniclair-40000.webp" alt="Clair SoniClair 40000 sonic toothbrush with replacement brush heads" loading="lazy" width="420" height="340">
+    <article class="fx-panel" id="stage-serum" data-colors="#e2d5f5,#a98be3,#f6f0fd">
+      <div class="fx-panel-text">
+        <h3>Whitening Tooth Serum</h3>
+        <p>Two pumps on the brush, thirty seconds to blend. V34 purple pigments cancel yellow tones on contact, so the difference shows from the first try.</p>
+        <a class="button button-ink" href="/products/whitening-tooth-serum/">See the serum <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg></a>
       </div>
-      <div class="feature-body">
-        <p class="feature-kicker">Sonic · CR409</p>
+      <div class="fx-panel-pack"><img src="official/cr310-whitening-serum.webp" alt="Clair Whitening Tooth Serum, purple colour-correcting daily serum" loading="lazy" width="422" height="616"></div>
+      <div class="fx-panel-fact"><p class="fx-figure">30 sec</p><p>to blend, on two pumps</p><ul><li>V34 colour correction</li><li>Peroxide-free</li><li>Purple mint</li></ul></div>
+    </article>
+
+    <article class="fx-panel" id="stage-sonic" data-colors="#0a4654,#128a9b,#052c38" data-dark>
+      <div class="fx-panel-text">
         <h3>SoniClair 40000 Sonic Toothbrush</h3>
-        <p class="feature-lede">Up to 40,000 vibrations a minute across five modes, with a timer that paces you through two minutes. One charge lasts up to 45 days.</p>
-        <ul class="feature-chips">
-          <li>5 modes</li>
-          <li>Smart 2-min timer</li>
-          <li>45-day battery</li>
-        </ul>
-        <a class="text-link" href="range.html#devices">See devices <svg width="15" height="15" aria-hidden="true"><use href="#i-ur"/></svg></a>
+        <p>Up to 40,000 vibrations a minute across five modes, with a timer that paces you through two minutes. One charge lasts up to 45 days.</p>
+        <a class="button button-ink" href="/products/soniclair-40000-sonic-toothbrush/">See SoniClair <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg></a>
       </div>
+      <div class="fx-panel-pack"><img src="official/soniclair-40000.webp" alt="Clair SoniClair 40000 sonic toothbrush with replacement brush heads" loading="lazy" width="358" height="834"></div>
+      <div class="fx-panel-fact"><p class="fx-figure">40,000</p><p>vibrations a minute, top speed</p><ul><li>5 modes</li><li>Smart 2-min timer</li><li>Up to 45 days a charge</li></ul></div>
     </article>
 
-    <article class="feature-card">
-      <div class="feature-media visual-sky">
-        <img src="official/waterflosser.webp" alt="Clair cordless rechargeable water flosser" loading="lazy" width="420" height="340">
-      </div>
-      <div class="feature-body">
-        <p class="feature-kicker">Flossing · CR503</p>
+    <article class="fx-panel" id="stage-flosser" data-colors="#cbe3f4,#79b4e2,#eef7fd">
+      <div class="fx-panel-text">
         <h3>Cordless Water Flosser</h3>
-        <p class="feature-lede">For the gaps a brush cannot reach. Five modes and eight pressure levels, cordless and rechargeable — and far easier to live with if you wear braces.</p>
-        <ul class="feature-chips">
-          <li>8 pressure levels</li>
-          <li>Cordless</li>
-          <li>Braces-friendly</li>
-        </ul>
-        <a class="text-link" href="range.html#devices">See devices <svg width="15" height="15" aria-hidden="true"><use href="#i-ur"/></svg></a>
+        <p>For the gaps a brush cannot reach. Five modes and eight pressure levels, cordless and rechargeable — and far easier to live with if you wear braces.</p>
+        <a class="button button-ink" href="/products/cordless-water-flosser/">See the flosser <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg></a>
       </div>
+      <div class="fx-panel-pack"><img src="official/waterflosser.webp" alt="Clair cordless rechargeable water flosser" loading="lazy" width="426" height="845"></div>
+      <div class="fx-panel-fact"><p class="fx-figure">8</p><p>pressure levels</p><ul><li>5 modes</li><li>Cordless</li><li>Braces-friendly</li></ul></div>
     </article>
 
+    <div class="fx-stage-nav" role="group" aria-label="Choose a product" hidden>
+      <button type="button">SensiClair</button><button type="button">Serum</button><button type="button">SoniClair</button><button type="button">Flosser</button>
+    </div>
   </div>
 </section>
 
-<section class="whitening-story" id="whitening">
-  <div class="section-shell whitening-inner">
-    <figure class="whitening-figure">
-      <img src="official/whitening-collage.webp" alt="The Clair whitening range — purple colour-correcting tooth serum and PAP whitening strips" loading="lazy" width="1000" height="1040">
-    </figure>
-    <div class="whitening-copy">
-      <p class="eyebrow">03 / The whitening edit</p>
-      <h2>Brighter,<br><em>without the sting.</em></h2>
+<section class="fx-white" id="whitening" data-tone="lilac">
+  <div class="fx-shell">
+    <div class="fx-head">
+      <h2>Brighter, without the sting.</h2>
       <p>Traditional whitening leans on peroxide, and a lot of people pay for it in sensitivity. Clair takes two gentler routes instead.</p>
-      <div class="whitening-points">
-        <div>
-          <span class="point-number">01</span>
-          <div>
-            <h3>Colour correction, instantly</h3>
-            <p>The purple serum works optically — V34 pigments neutralise yellow tones the moment you brush, so you see it on day one.</p>
-          </div>
-        </div>
-        <div>
-          <span class="point-number">02</span>
-          <div>
-            <h3>PAP strips, over a week</h3>
-            <p>Seven applications of a peroxide-free PAP formula for a gradual lift that stays comfortable on enamel and gums.</p>
-          </div>
+    </div>
+    <div class="fx-white-grid">
+      <div class="fx-mix" data-rise>
+        <div class="fx-mix-art" aria-hidden="true"><i class="mix-y"></i><i class="mix-v"></i></div>
+        <div class="fx-mix-text">
+          <h3>Colour correction, instantly</h3>
+          <p>The purple serum works optically — V34 pigments neutralise yellow tones the moment you brush, so you see it on day one.</p>
+          <label class="fx-range">Slide the violet over the yellow <input type="range" id="mix" min="0" max="100" value="55"></label>
+          <small>An illustration of the colour principle, not a before-and-after.</small>
         </div>
       </div>
-      <a class="button button-primary" href="range.html#whitening">See the whitening range <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg></a>
-    </div>
-  </div>
-</section>
-
-<section class="range-cta">
-  <div class="section-shell range-cta-inner">
-    <div class="range-cta-copy">
-      <p class="eyebrow">04 / The full range</p>
-      <h2>The rest of<br><em>the routine.</em></h2>
-      <p>Floss, tongue care, braces essentials and the everyday brushes for your complete oral care routine &mdash; filter by what you actually need.</p>
-      <a class="button button-primary" href="range.html">See all products <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg></a>
-    </div>
-    <figure class="range-cta-figure">
-      <img src="official/sonic-model.jpg" alt="A woman holding a Clair SoniClair sonic toothbrush" loading="lazy" width="1200" height="806">
-    </figure>
-  </div>
-</section>
-
-<section class="technology section-shell" id="science">
-  <div class="tech-visual">
-    <div class="tech-disc">
-      <div class="tech-ring ring-a"></div>
-      <div class="tech-ring ring-b"></div>
-      <div class="tech-core">
-        <svg width="25" height="25" aria-hidden="true"><use href="#i-flask"/></svg>
-        <span>FORMULATED<br>FOR REAL LIFE</span>
+      <div class="fx-strips" data-rise>
+        <img src="official/cr311-whitening-strips.webp" alt="Clair PAP Whitening Strips carton" loading="lazy" width="587" height="374">
+        <ol class="fx-seven" aria-label="Seven applications"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+        <h3>PAP strips, over a week</h3>
+        <p>Seven applications of a peroxide-free PAP formula for a gradual lift that stays comfortable on enamel and gums.</p>
       </div>
     </div>
-    <div class="tech-label label-top">SMART<br>FORMULATION</div>
-    <div class="tech-label label-bottom">DAILY<br>CARE</div>
-  </div>
-  <div class="tech-content">
-    <p class="eyebrow">05 / Why it works</p>
-    <h2>Active thinking.<br><em>Gentle by nature.</em></h2>
-    <p class="tech-lede">Effective doesn’t have to mean aggressive. These are the three ingredients doing the work, and what each one is actually for.</p>
-    <div class="tech-points">
-      <div><span class="point-number">01</span><div><h3>PAP &amp; V34</h3><p>Two peroxide-free routes to a brighter smile — PAP works gradually over a week of strips, V34 pigments correct colour the moment you brush.</p></div></div>
-      <div><span class="point-number">02</span><div><h3>Nano-hydroxyapatite</h3><p>A mineral close to what enamel is already made of, which is why it is comfortable for people who find whitening toothpastes harsh.</p></div></div>
-      <div><span class="point-number">03</span><div><h3>Xylitol</h3><p>A naturally derived sweetener used throughout the toothpaste range, so daily brushing tastes mild rather than medicinal.</p></div></div>
-    </div>
-    <a class="text-link" data-enquiry="Product question" href="mailto:mail@pharmascient.com?subject=Clair%20Oral%20Care%20%E2%80%94%20ingredient%20question">Ask us about ingredients <svg width="15" height="15" aria-hidden="true"><use href="#i-out"/></svg></a>
+    <a class="button button-violet" href="range.html#whitening">See the whitening range <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg></a>
   </div>
 </section>
 
-
-<section class="contact-section section-shell" id="contact">
-  <div class="contact-kicker">
-    <span>06</span>
-    <span class="contact-line"></span>
-    <span>Talk to us</span>
+<section class="fx-rest" data-tone="aqua" aria-labelledby="rest-title">
+  <div class="fx-shell fx-head">
+    <h2 id="rest-title">The rest of the routine.</h2>
+    <div>
+      <p>Floss, tongue care, braces essentials and the everyday brushes for your complete oral care routine — filter by what you actually need.</p>
+      <div class="fx-rail-nav" hidden>
+        <button type="button" aria-label="Previous"><svg width="20" height="20" aria-hidden="true"><use href="#i-ur"/></svg></button>
+        <button type="button" aria-label="Next"><svg width="20" height="20" aria-hidden="true"><use href="#i-ur"/></svg></button>
+      </div>
+    </div>
   </div>
-  <div class="contact-main">
-    <p class="eyebrow">Not sure where to start?</p>
-    <h2>Ask us anything<br><em>about your routine.</em></h2>
+  <ul class="fx-rail" tabindex="0" aria-label="Product categories">
+    <li class="fx-rail-photo"><a href="range.html#devices"><img src="official/sonic-model.jpg" alt="A woman holding a Clair SoniClair sonic toothbrush" loading="lazy" width="1200" height="806"><span>Devices</span></a></li>
+    <li class="visual-mint"><a href="range.html#brushes"><img src="official/cr120-toothbrush.webp" alt="" loading="lazy" width="237" height="864"><span>Toothbrushes</span></a></li>
+    <li class="visual-sky"><a href="range.html#floss"><img src="official/interfloss.webp" alt="" loading="lazy" width="443" height="688"><span>Floss &amp; interdental</span></a></li>
+    <li class="visual-violet-soft"><a href="range.html#tongue"><img src="official/tongue-cleaner-rainbow.webp" alt="" loading="lazy" width="365" height="750"><span>Tongue care</span></a></li>
+    <li class="visual-lemon"><a href="range.html#ortho"><img src="official/cr124-ortho-set.webp" alt="" loading="lazy" width="241" height="856"><span>Orthodontic</span></a></li>
+    <li class="visual-coral"><a href="range.html#toothpaste"><img src="official/cr325-sensiclair-f.webp" alt="" loading="lazy" width="375" height="629"><span>Toothpaste</span></a></li>
+    <li class="fx-rail-all"><a href="range.html"><strong>See all products</strong><svg width="44" height="44" aria-hidden="true"><use href="#i-ur"/></svg></a></li>
+  </ul>
+</section>
+
+<section class="fx-science fx-shell" id="science" data-tone="paper">
+  <div class="fx-science-head">
+    <h2>Active thinking.<br>Gentle by nature.</h2>
+    <p>Effective doesn’t have to mean aggressive. These are the three ingredients doing the work, and what each one is actually for.</p>
+    <a class="text-link" data-enquiry="Product question" href="mailto:mail@pharmascient.com?subject=Clair%20Oral%20Care%20%E2%80%94%20ingredient%20question">Ask us about ingredients <svg width="15" height="15" aria-hidden="true"><use href="#i-ur"/></svg></a>
+  </div>
+  <div class="fx-actives">
+    <div data-rise style="--c:#d9c9f4"><h3>PAP &amp; V34</h3><p>Two peroxide-free routes to a brighter smile — PAP works gradually over a week of strips, V34 pigments correct colour the moment you brush.</p></div>
+    <div data-rise style="--c:#b9e3cc"><h3>Nano-hydroxyapatite</h3><p>A mineral close to what enamel is already made of, which is why it is comfortable for people who find whitening toothpastes harsh.</p></div>
+    <div data-rise style="--c:#b8dff0"><h3>Xylitol</h3><p>A naturally derived sweetener used throughout the toothpaste range, so daily brushing tastes mild rather than medicinal.</p></div>
+  </div>
+</section>
+
+<section class="fx-talk" id="contact" data-tone="paper">
+  <canvas class="fluid" data-fluid="#0a5560,#15909c,#06333d" aria-hidden="true"></canvas>
+  <div class="fx-talk-inner">
+    <h2>Ask us anything about your routine.</h2>
     <p>Sensitive teeth, braces, coffee stains, a first sonic brush — tell us what you are working with and we will point you at the right product. No sales pitch.</p>
-    <a class="button button-primary" data-enquiry="Product question" href="mailto:mail@pharmascient.com?subject=Clair%20Oral%20Care%20%E2%80%94%20product%20question">Ask a question <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg></a>
-  </div>
-  <div class="contact-side">
-    <p>Email</p>
-    <a href="mailto:mail@pharmascient.com?subject=Clair%20Oral%20Care%20%E2%80%94%20product%20question">mail@pharmascient.com <svg width="15" height="15" aria-hidden="true"><use href="#i-ur"/></svg></a>
-    <p class="contact-location"><span>Pharmascient</span><br>Dubai, United Arab Emirates</p>
-    <p class="contact-trade">Retailer or distributor? <a data-enquiry="Retailer or distributor" href="mailto:mail@pharmascient.com?subject=Clair%20Oral%20Care%20%E2%80%94%20distribution%20enquiry">Talk to our partner desk</a>.</p>
+    <a class="button button-light" data-enquiry="Product question" href="mailto:mail@pharmascient.com?subject=Clair%20Oral%20Care%20%E2%80%94%20product%20question">Ask a question <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg></a>
+    <div class="fx-talk-side">
+      <p><a href="mailto:mail@pharmascient.com?subject=Clair%20Oral%20Care%20%E2%80%94%20product%20question">mail@pharmascient.com</a></p>
+      <p>Pharmascient, Dubai, United Arab Emirates</p>
+      <p>Retailer or distributor? <a data-enquiry="Retailer or distributor" href="mailto:mail@pharmascient.com?subject=Clair%20Oral%20Care%20%E2%80%94%20distribution%20enquiry">Talk to our partner desk</a></p>
+    </div>
   </div>
 </section>
 
@@ -420,7 +335,7 @@
     <div>
       <!-- White lockup: the footer sits on deep violet, where the purple mark
            used in the header falls away. -->
-      <a href="#top" class="brand-mark brand-mark-light"><img src="official/logo-oralcare-white.png" alt="Clair Oral Care" width="106" height="18" loading="lazy"></a>
+      <a href="#top" class="brand-mark brand-mark-light"><img src="official/logo-oralcare-teal.png" alt="Clair Oral Care" width="106" height="18" loading="lazy"></a>
       <p class="footer-tagline">Gentle, modern oral care<br>for every day.</p>
     </div>
     <div class="footer-nav">
@@ -506,6 +421,6 @@
   </div>
 </div>
 
-<script src="script.js?v=54"></script>
+<script src="script.js?v=55"></script>
 </body>
 </html>

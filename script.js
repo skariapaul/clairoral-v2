@@ -90,7 +90,21 @@
 
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
-        apply(tab.dataset.filter, labelOf(tab));
+        var grid = document.querySelector('.product-grid');
+        var run = function () {
+          apply(tab.dataset.filter, labelOf(tab));
+          // Deep in the list, a shorter result would otherwise sit above the fold.
+          if (grid.getBoundingClientRect().top < 0) grid.scrollIntoView({ behavior: 'instant' });
+        };
+        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { run(); return; }
+        // Named only for the length of the change, so cards glide to their new places.
+        cards.forEach(function (c) {
+          c.classList.add('is-in');
+          c.style.viewTransitionName = 'card-' + c.id; c.style.viewTransitionClass = 'card';
+        });
+        document.startViewTransition(run).finished.finally(function () {
+          cards.forEach(function (c) { c.style.viewTransitionName = c.style.viewTransitionClass = ''; });
+        });
       });
     });
 
@@ -521,4 +535,225 @@
      still set, which would leave one card containment-bound for no reason. */
   addEventListener('pagereveal', clear);
   addEventListener('pageshow', clear);
+})();
+
+/* ===========================================================================
+   Fluid layer (v55). Everything here decorates markup that already reads
+   correctly without it. Under a reduced-motion preference the colour fields
+   paint a single still frame and nothing is pinned, drifting or scrubbed.
+   =========================================================================== */
+(function () {
+  'use strict';
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+
+  /* --- Colour field --------------------------------------------------------
+     One small fragment shader: three colours folded through each other. It is
+     drawn at a quarter of the size and scaled up - it has no edges to lose -
+     capped at 30 frames a second, and stopped while off screen. */
+  var FRAG = 'precision mediump float;uniform vec2 r,m;uniform float t;uniform vec3 a,b,c;' +
+    'void main(){vec2 p=gl_FragCoord.xy/r.y;vec2 q=p*1.5;' +
+    'vec2 d=p-m;float k=exp(-dot(d,d)*7.);q+=d*k*1.3;' +
+    'for(int i=1;i<5;i++){float f=float(i);' +
+    'q.x+=.55/f*sin(f*1.5*q.y+t*.32+f*1.7);q.y+=.5/f*cos(f*1.4*q.x-t*.27+f*2.3);}' +
+    'float u=.5+.5*sin(q.x*1.5+q.y*.6);float v=.5+.5*cos(q.y*1.7-q.x*.5+1.);' +
+    'vec3 o=mix(a,b,smoothstep(.35,1.,u)*.85);o=mix(o,c,smoothstep(.45,1.,v)*.8);' +
+    'gl_FragColor=vec4(o,1.);}';
+  var rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); };
+  var palette = function (s) { return s.split(',').map(rgb); };
+
+  function fluid(canvas, colors) {
+    var gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+    if (!gl) { canvas.remove(); return null; }
+    var prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, FRAG]].forEach(function (s) {
+      var sh = gl.createShader(s[0]); gl.shaderSource(sh, s[1]); gl.compileShader(sh); gl.attachShader(prog, sh);
+    });
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return null; }
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var at = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ['r', 'm', 't', 'a', 'b', 'c'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+
+    var now = colors.map(function (c) { return c.slice(); }), goal = colors;
+    var mouse = [.8, .5], aim = [.8, .5], on = false, last = 0, time = 8, raf = 0;
+    var size = function () {
+      canvas.width = Math.max(2, canvas.clientWidth / 4 | 0); canvas.height = Math.max(2, canvas.clientHeight / 4 | 0);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    var draw = function () {
+      for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) now[i][j] += (goal[i][j] - now[i][j]) * (still ? 1 : .09);
+      mouse[0] += (aim[0] - mouse[0]) * .06; mouse[1] += (aim[1] - mouse[1]) * .06;
+      gl.uniform2f(U.r, canvas.width, canvas.height); gl.uniform2f(U.m, mouse[0], mouse[1]); gl.uniform1f(U.t, time);
+      gl.uniform3fv(U.a, now[0]); gl.uniform3fv(U.b, now[1]); gl.uniform3fv(U.c, now[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    var loop = function (ts) {
+      if (!on) return;
+      raf = requestAnimationFrame(loop);
+      if (ts - last < 32) return;
+      time += Math.min(.1, (ts - last) / 1000) * 1.1; last = ts; draw();
+    };
+    new ResizeObserver(function () { size(); draw(); }).observe(canvas);
+    if (!still) {
+      new IntersectionObserver(function (e) {
+        on = e[e.length - 1].isIntersecting; cancelAnimationFrame(raf);
+        if (on) raf = requestAnimationFrame(loop);
+      }).observe(canvas);
+      canvas.parentNode.addEventListener('pointermove', function (e) {
+        var b = canvas.getBoundingClientRect();
+        aim = [(e.clientX - b.left) / b.height, 1 - (e.clientY - b.top) / b.height];
+      }, { passive: true });
+    }
+    return { to: function (c) { goal = c; if (still) draw(); } };
+  }
+  $$('canvas[data-fluid]').forEach(function (c) { fluid(c, palette(c.dataset.fluid)); });
+
+  /* --- Header steps aside on the way down, returns on the way up ----------- */
+  var header = $('.site-header'), lastY = scrollY;
+
+  /* --- Rise on arrival ----------------------------------------------------- */
+  $$('.product-card, .feature-card, .review, .related-card, .sg-store, .sg-note').forEach(function (el) {
+    if (el.getBoundingClientRect().top > innerHeight) el.setAttribute('data-rise', '');
+  });
+  var risers = $$('[data-rise]');
+  if ('IntersectionObserver' in window && !still) {
+    var rise = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); rise.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    risers.forEach(function (el) { rise.observe(el); });
+  } else risers.forEach(function (el) { el.classList.add('is-in'); });
+
+  /* --- Statement, one word at a time --------------------------------------- */
+  var words = [], statement = $('[data-words]');
+  if (statement && !still) {
+    var parts = statement.textContent.split(' ');
+    statement.textContent = '';
+    parts.forEach(function (w, i) {
+      var s = document.createElement('span'); s.textContent = w;
+      if (i) statement.append(' ');
+      statement.append(s); words.push(s);
+    });
+  }
+
+  /* --- The stage ------------------------------------------------------------ */
+  var stage = $('.fx-stage'), panels = $$('.fx-panel'), current = -1, field, pin, tabs = [];
+  if (stage && !still && innerHeight > 520) {
+    pin = $('.fx-stage-pin'); stage.classList.add('is-live');
+    var schemes = panels.map(function (p) { return palette(p.dataset.colors); });
+    field = fluid($('.fluid', pin), schemes[0]);
+    var nav = $('.fx-stage-nav'); nav.hidden = false; tabs = $$('button', nav);
+    var goTo = function (i) {
+      var run = stage.offsetHeight - innerHeight;
+      scrollTo({ top: stage.getBoundingClientRect().top + scrollY + run * (i + .5) / panels.length, behavior: 'smooth' });
+    };
+    tabs.forEach(function (b, i) { b.addEventListener('click', function () { goTo(i); }); });
+    // Every panel stays readable to assistive tech, so focus must bring its own into view.
+    panels.forEach(function (p, i) { p.addEventListener('focusin', function () { if (i !== current) goTo(i); }); });
+  }
+  function showPanel(i) {
+    if (i === current) return;
+    current = i;
+    panels.forEach(function (p, n) {
+      p.classList.toggle('is-active', n === i); p.classList.toggle('is-past', n < i); p.classList.toggle('is-next', n > i);
+    });
+    tabs.forEach(function (b, n) { b.setAttribute('aria-current', String(n === i)); });
+    pin.classList.toggle('is-dark', panels[i].hasAttribute('data-dark'));
+    var c = palette(panels[i].dataset.colors);
+    if (field) field.to(c); else pin.style.background = panels[i].dataset.colors.split(',')[0];
+  }
+
+  /* --- Violet over yellow ---------------------------------------------------- */
+  var mix = $('#mix'), mixArt = $('.fx-mix-art'), mixHeld = false;
+  if (mix) {
+    var setMix = function () { mixArt.style.setProperty('--mix', mix.value / 100); };
+    mix.addEventListener('input', function () { mixHeld = true; setMix(); });
+    setMix();
+  }
+
+  /* --- Everything tied to scroll position, in one pass --------------------- */
+  var bloom = $('.fx-bloom'), site = $('.clair-site'), tones = $$('[data-tone]', site).filter(function (e) { return e !== site; });
+  function onScroll() {
+    var y = scrollY, vh = innerHeight;
+    if (header && Math.abs(y - lastY) > 6) {
+      header.classList.toggle('is-away', y > lastY && y > 260 && !$('.main-nav-open'));
+      lastY = y;
+    }
+    if (tones.length) {
+      var tone = tones[0].dataset.tone;
+      tones.forEach(function (s) { if (s.getBoundingClientRect().top < vh * .6) tone = s.dataset.tone; });
+      site.dataset.tone = tone;
+    }
+    if (still) return;
+    if (bloom) bloom.style.setProperty('--p', clamp((vh * .78 - bloom.getBoundingClientRect().top) / (vh * .7)).toFixed(3));
+    if (words.length) {
+      var b = statement.getBoundingClientRect();
+      var n = clamp((vh * .82 - b.top) / (b.height + vh * .3)) * words.length;
+      words.forEach(function (w, i) { w.classList.toggle('on', i < n); });
+    }
+    if (pin) {
+      var s = stage.getBoundingClientRect();
+      var f = clamp(-s.top / (s.height - vh)) * panels.length;
+      var i = Math.min(panels.length - 1, Math.floor(f));
+      showPanel(i);
+      panels[i].style.setProperty('--drift', ((f - i) * 2 - 1).toFixed(3));
+    }
+    if (mix && !mixHeld) {
+      var m = mixArt.getBoundingClientRect();
+      mix.value = clamp((vh * .8 - m.top) / (vh * .75)) * 88; setMix();
+    }
+  }
+  var queued = false;
+  var queue = function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; onScroll(); }); } };
+  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue);
+  onScroll();
+
+  /* --- Ticker: drifts, and leans into the scroll ---------------------------- */
+  var track = $('.fx-ticker-track');
+  if (track && !still) {
+    var items = $$('li', track);
+    for (var k = 0; k < 2; k++) items.forEach(function (li) {
+      var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); $('a', c).tabIndex = -1; track.append(c);
+    });
+    var x = 0, push = 0, ty = scrollY, prev = 0, seen = false, hold = false;
+    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen) { prev = 0; ty = scrollY; requestAnimationFrame(tick); } }).observe(track.parentNode);
+    track.addEventListener('pointerenter', function () { hold = true; });
+    track.addEventListener('pointerleave', function () { hold = false; });
+    track.addEventListener('focusin', function () { hold = true; x = 0; });
+    track.addEventListener('focusout', function () { hold = false; });
+    var tick = function (ts) {
+      if (!seen) return;
+      var dt = prev ? Math.min(.05, (ts - prev) / 1000) : 0; prev = ts;
+      push += ((scrollY - ty) * 9 - push) * .08; ty = scrollY;
+      var w = track.scrollWidth / 3;
+      x -= (hold ? 0 : 60 + push) * dt;
+      x = ((x % w) - w) % w;
+      track.style.transform = 'translate3d(' + x + 'px,0,0)';
+      requestAnimationFrame(tick);
+    };
+  }
+
+  /* --- Category rail: native scroller, plus buttons and mouse drag ----------- */
+  var rail = $('.fx-rail');
+  if (rail) {
+    var rn = $('.fx-rail-nav'), rb = $$('button', rn); rn.hidden = false;
+    var stepBy = function (d) { rail.scrollBy({ left: d * Math.min(rail.clientWidth * .7, 720), behavior: still ? 'auto' : 'smooth' }); };
+    rb[0].addEventListener('click', function () { stepBy(-1); }); rb[1].addEventListener('click', function () { stepBy(1); });
+    var ends = function () { rb[0].disabled = rail.scrollLeft < 8; rb[1].disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8; };
+    rail.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
+    var from = null, start = 0;
+    rail.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && !e.button) { from = e.clientX; start = rail.scrollLeft; } });
+    addEventListener('pointermove', function (e) {
+      if (from === null) return;
+      if (Math.abs(e.clientX - from) > 6) rail.classList.add('is-drag');
+      if (rail.classList.contains('is-drag')) rail.scrollLeft = start - (e.clientX - from);
+    });
+    addEventListener('pointerup', function () { from = null; setTimeout(function () { rail.classList.remove('is-drag'); }); });
+    rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
 })();
