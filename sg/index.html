@@ -114,6 +114,11 @@
     .sg-store-actions .button { width: 100%; }
     .sg-products { padding-top: 60px; }
   }
+  .sg-stores { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .sg-stores .sg-store { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 32px; padding: 44px; }
+  .sg-stores .sg-store-meta { border-left: 0; border-top: 1px solid #eaf4f640; padding: 28px 0 0; }
+  .sg-stores .sg-store-actions .button { flex: 1 1 200px; justify-content: center; white-space: nowrap; }
+  @media (max-width: 900px) { .sg-stores { grid-template-columns: minmax(0, 1fr); } .sg-stores .sg-store { padding: 34px 24px; } }
 </style>
 
 <script type="application/ld+json">
@@ -205,7 +210,7 @@
   <div class="hero-copy">
     <p class="eyebrow reveal reveal-1">Singapore · Where to buy</p>
     <h1 class="hero-title reveal reveal-2">Good care,<br><em>now in Singapore.</em></h1>
-    <p class="hero-text reveal reveal-3">Gentle, peroxide-free whitening, nano-hydroxyapatite toothpaste and Clair's sonic devices are on the shelf in Singapore. Find them in person at our first stockist, with more pharmacies on the way.</p>
+    <p class="hero-text reveal reveal-3">Gentle, peroxide-free whitening, nano-hydroxyapatite toothpaste and Clair's sonic devices are on the shelf in Singapore. Find them at pharmacies in Pasir Ris and Geylang, with more on the way.</p>
     <div class="hero-actions reveal reveal-4">
       <a class="button button-primary" href="#buy">Buy online <svg width="17" height="17" aria-hidden="true"><use href="#i-dr"/></svg></a>
       <a class="text-link" href="#stockists">Find a stockist <svg width="15" height="15" aria-hidden="true"><use href="#i-dr"/></svg></a>
@@ -217,8 +222,8 @@
     </figure>
     <div class="hero-sticker hero-sticker-word">In store<br><span>Singapore</span></div>
     <a class="hero-mini-card" href="#stockists">
-      <span>Now stocked at</span>
-      <strong>Alchemy<br>Pharmacy</strong>
+      <span>In pharmacies at</span>
+      <strong>Pasir Ris<br>and Geylang</strong>
       <svg width="17" height="17" aria-hidden="true"><use href="#i-ur"/></svg>
     </a>
   </div>
@@ -255,9 +260,10 @@
       <p class="eyebrow">Where to buy</p>
       <h2>Find Clair<br><em>in store.</em></h2>
     </div>
-    <p class="featured-note">Clair is now available in store in Singapore, starting with Alchemy Pharmacy at Loyang Point &mdash; with more pharmacies joining soon.</p>
+    <p class="featured-note">Pick Clair up in person at Alchemy Pharmacy in Pasir Ris or Huatuo Pharmacy in Geylang, with more pharmacies joining soon.</p>
   </div>
 
+  <div class="sg-stores">
   <article class="sg-store">
     <div>
       <p class="eyebrow">Pasir Ris · East</p>
@@ -287,6 +293,37 @@
       <a class="button button-outline-light" href="tel:+6565828646"><svg width="16" height="16" aria-hidden="true"><use href="#i-phone"/></svg> Call the pharmacy</a>
     </div>
   </article>
+
+  <article class="sg-store">
+    <div>
+      <p class="eyebrow">Geylang · Central</p>
+      <h3>Huatuo<br><em>Pharmacy</em></h3>
+      <address>
+        <span lang="zh-Hans">华佗国货</span><br>
+        283 Geylang Road<br>
+        Singapore 389330
+      </address>
+    </div>
+    <dl class="sg-store-meta">
+      <div>
+        <dt>Opening hours</dt>
+        <dd>Daily, 9:00 AM &ndash; 11:00 PM</dd>
+      </div>
+      <div>
+        <dt>Phone</dt>
+        <dd><a href="tel:+6563223639">+65 6322 3639</a></dd>
+      </div>
+      <div>
+        <dt>On the shelf</dt>
+        <dd>Whitening, toothpaste, toothbrushes &amp; floss</dd>
+      </div>
+    </dl>
+    <div class="sg-store-actions">
+      <a class="button button-light" href="https://maps.google.com/maps?cid=11751358415043970260" target="_blank" rel="noopener"><svg width="16" height="16" aria-hidden="true"><use href="#i-pin"/></svg> Find on Google</a>
+      <a class="button button-outline-light" href="tel:+6563223639"><svg width="16" height="16" aria-hidden="true"><use href="#i-phone"/></svg> Call the pharmacy</a>
+    </div>
+  </article>
+  </div>
 
   <div class="sg-notes">
     <div class="sg-note">
