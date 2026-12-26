@@ -806,7 +806,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
           var W = a.clientWidth, H = a.clientHeight, ox = a.offsetLeft, slim = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches;
           var ar = serum ? 444 / 1425 : 321 / 1545, lean = slim ? 48 : 25, rad = lean / 57.3, tall = son ? 370 / 3310 : 190 / 1163, tip = son ? .942 : .913, ratio = (serum ? 1.3 : 1.12) * (son ? 1.12 : 1);
           var left = W * (slim ? .77 : .74), most = slim ? (H + 14) * (serum ? .88 : .97) : H * (serum ? 1 : 1.14), bh = most, x, w, k;
-          for (k = 0; k < 4; k++) { x = left - bh * ar / 2 + bh * ar * nx - bh * .012; w = Math.min(bh * ratio, (x + ox - (slim ? 16 : (ox + W) * .27)) / Math.cos(rad) / tip, slim ? (H + 6 - Math.max(0, H + 14 - bh) * .4 - bh * (ny + .13)) / Math.sin(rad) / tip : 1e4); bh = Math.min(most, Math.max(w / ratio * (slim ? 1.12 : 1), most * (slim ? .8 : .7))); }
+          for (k = 0; k < 4; k++) { x = left - bh * ar / 2 + bh * ar * nx - bh * .012; w = Math.min(bh * ratio, (x + ox - (slim ? 16 : (ox + W) * .27)) / Math.cos(rad) / tip, slim ? (H + 6 - Math.max(0, H + 14 - bh) * .4 - bh * (ny + .13)) / (Math.sin(rad) * tip + Math.cos(rad) * tall) : 1e4); bh = Math.min(most, Math.max(w / ratio * (slim ? 1.12 : 1), most * (slim ? .8 : .7))); }
           var top = slim ? Math.max(0, (H + 14 - bh) * .4) : Math.max(0, H * 1.13 - bh), y = top + bh * ny, fall = bh * .13;
           b.style.cssText += ';left:' + left + 'px;height:' + bh + 'px;top:' + top + 'px';
           side.style.cssText = 'width:' + w + 'px;height:' + w * tall + 'px;left:' + (x - w * tip) + 'px;top:' + (y + fall) + 'px;rotate:' + -lean + 'deg';
