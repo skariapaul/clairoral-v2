@@ -539,8 +539,8 @@
 
 /* ===========================================================================
    Sink layer (v56). Decorates markup that already reads correctly without it.
-   Under a reduced-motion preference the water stays a still picture, the
-   scenes are a plain stack and the pouch arrives packed.
+   Under a reduced-motion preference the water stays a still picture and the
+   slides change without sliding.
    =========================================================================== */
 (function () {
   'use strict';
@@ -610,21 +610,218 @@
   }
   if (!still) $$('[data-water]').forEach(water);
 
-  /* --- Things you can move: floating packs, polaroids ----------------------- */
-  $$('.floats img, .polaroids li').forEach(function (el) {
-    var x = 0, y = 0, sx, sy;
-    el.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    el.addEventListener('pointerdown', function (e) {
-      if (e.button || (el.matches('li') && e.pointerType !== 'mouse')) return;
-      sx = e.clientX - x; sy = e.clientY - y; el.classList.add('held'); el.setPointerCapture(e.pointerId);
+  /* --- The cabinet, and the routine it chooses ------------------------------- */
+  var cab = $('.cabinet'), host = $('[data-routine]');
+  if (cab && host) (function () {
+    var root = host.closest('.routine'), hint = $('[data-hint]'), picks = $$('.pick', cab), inner = $('.cabinet-in', cab), opener = $('.opener', cab);
+    var use = function (id, vb) { return '<svg viewBox="' + vb + '" aria-hidden="true"><use href="#' + id + '"/></svg>'; };
+    var img = function (s, c) { return '<img class="' + (c || '') + '" src="' + ASSET + s + '.webp" alt="" draggable="false">'; };
+    var ASSET = $('img', cab).getAttribute('src').replace(/[^\/]*$/, '');
+    // The review copy lives in a subfolder with spelled-out file names; follow whatever the page itself uses.
+    var SITE = ASSET.replace(/official\/$/, ''), INDEX = /index\.html$/.test(($('.brand-mark') || {}).href || '') ? 'index.html' : '';
+    var P = {
+      mint: { tint: '#a9efc4', paste: '#e2fff0', b: ['#2fae86', '#bff3dc'], pump: 'mint', steps: ['cap', 'pump', 'brush', 'done'], page: 'sensiclair-enamel-care-whitening', name: 'SensiClair in breezy mint' },
+      peach: { tint: '#ffb9c6', paste: '#ffe3e6', b: ['#ff7d92', '#ffd3d9'], pump: 'peach', steps: ['cap', 'pump', 'brush', 'done'], page: 'sensiclair-f-fluoride', name: 'SensiClair F in icy peach' },
+      serum: { tint: '#c3a8ff', paste: '#8a55e0', b: ['#6a2fd6', '#d9c8ff'], pump: 'serum', steps: ['cap', 'pump', 'brush', 'done'], page: 'whitening-tooth-serum', shop: 'buy', name: 'Purple serum' },
+      sonic: { tint: '#a5dcff', paste: '#e2fff0', b: ['#f7fbff', '#4aa8ee'], pump: 'mint', steps: ['power', 'pump', 'brush', 'done'], page: 'soniclair-40000-sonic-toothbrush', name: 'SoniClair 40000' },
+      flosser: { tint: '#ffe06b', paste: '#c9f1ff', b: ['#333', '#999'], steps: ['fill', 'aim', 'jet', 'done'], page: 'cordless-water-flosser', name: 'Water flosser' }
+    };
+    var SAY = {
+      cap: ['Pop the cap.', 'Tap it, or flick it up.'],
+      pump: ['Two pumps.', 'Press the top. Then once more.'],
+      power: ['Wake it up.', 'Press the button.'],
+      brush: ['Now brush.', 'Rub all over the teeth and make it foam.'],
+      fill: ['Fill the tank.', 'Press and hold. It takes 300&nbsp;ml.'],
+      aim: ['Nozzle in.', 'Mouth first, power second. Tap the flosser.'],
+      jet: ['Take aim.', 'Run the jet along the teeth.'],
+      done: ['Ready to&nbsp;go.', 'Look at you.']
+    };
+    var cur = 'mint', at = 0, slides = [], track, pips;
+
+    /* Doors: tap, press Enter, or pull either one. */
+    inner.inert = true;
+    var open = function () {
+      if (cab.classList.contains('open')) return;
+      cab.classList.remove('drag'); cab.classList.add('open'); cab.style.setProperty('--o', 1); inner.inert = false;
+      hint.textContent = 'Pick one. We’ll do the rest together.';
+      setTimeout(function () { picks[0].focus({ preventScroll: true }); picks[0].blur(); }, 50);
+    };
+    var gx = null;
+    opener.addEventListener('pointerdown', function (e) { gx = e.clientX; opener.setPointerCapture(e.pointerId); });
+    opener.addEventListener('pointermove', function (e) {
+      if (gx === null) return;
+      var o = Math.min(1, Math.abs(e.clientX - gx) / (cab.clientWidth * .42));
+      if (o > .03) { cab.classList.add('drag'); cab.style.setProperty('--o', o); }
+      if (o > .55) { gx = null; open(); }
     });
-    el.addEventListener('pointermove', function (e) {
-      if (!el.classList.contains('held')) return;
-      x = e.clientX - sx; y = e.clientY - sy;
-      el.style.setProperty('--dx', x + 'px'); el.style.setProperty('--dy', y + 'px');
+    ['pointerup', 'pointercancel'].forEach(function (n) { opener.addEventListener(n, function () { if (gx !== null) { gx = null; cab.classList.remove('drag'); if (n === 'pointercancel') cab.style.setProperty('--o', 0); } }); });
+    opener.addEventListener('click', open);
+
+    picks.forEach(function (b) {
+      b.addEventListener('click', function () {
+        picks.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        build(b.dataset.pick);
+        scrollTo({ top: root.getBoundingClientRect().top + scrollY + Math.min(60, innerWidth * .04), behavior: still ? 'auto' : 'smooth' });
+      });
     });
-    ['pointerup', 'pointercancel'].forEach(function (n) { el.addEventListener(n, function () { el.classList.remove('held'); }); });
-  });
+
+    /* Slides -------------------------------------------------------------------- */
+    function build(id) {
+      cur = id; at = 0; var p = P[id];
+      root.style.setProperty('--tint', p.tint); root.style.setProperty('--paste', p.paste);
+      root.style.setProperty('--b1', p.b[0]); root.style.setProperty('--b2', p.b[1]);
+      host.innerHTML = '<div class="track">' + p.steps.map(function (s) {
+        var t = SAY[s], extra = '';
+        if (s === 'pump' && id === 'sonic') t = [t[0], 'It needs something minty. Press twice.'];
+        if (s === 'brush' && id === 'sonic') t = [t[0], 'Glide over the teeth and let it buzz.'];
+        if (s === 'brush' || s === 'jet') extra = '<div class="meter"><i></i></div><div class="row"><button type="button" class="textlike" data-auto>Do it for me</button></div>';
+        if (s === 'done') extra = '<div class="row"><a class="button button-ink" href="' + SITE + 'sg/' + INDEX + '#' + (p.shop || 'stockists') + '">Shop now</a><a class="button button-light" href="#featured">See the collection</a></div><div class="row"><button type="button" class="textlike" data-again>Pick something else</button></div>';
+        return '<section class="slide slide-' + s + '" data-s="' + s + '" inert><div class="slide-text"><h2 class="shout" tabindex="-1">' + t[0] + '</h2><p>' + t[1] + '</p>' + extra + '</div><div class="act"></div></section>';
+      }).join('') + '<div class="pips" role="group" aria-label="Steps">' + p.steps.map(function (s, i) { return '<button type="button" aria-label="Step ' + (i + 1) + ': ' + SAY[s][0].replace('&nbsp;', ' ') + '">' + (i + 1) + '</button>'; }).join('') + '</div></div>';
+      track = $('.track', host); slides = $$('.slide', track); pips = $$('.pips button', track);
+      pips.forEach(function (b, i) { b.addEventListener('click', function () { go(i); }); });
+      var again = $('[data-again]', track);
+      again.addEventListener('click', function () { $('#cabinet').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
+      go(0, true);
+    }
+    function go(i, first) {
+      at = i;
+      slides.forEach(function (s, k) { s.classList.toggle('now', k === i); s.classList.toggle('past', k < i); s.inert = k !== i; });
+      pips.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      var s = slides[i], a = $('.act', s); a.innerHTML = ''; ACT[s.dataset.s](a, s, P[cur]);
+      if (!first) $('h2', s).focus({ preventScroll: true });
+    }
+    // Moves on only if this slide is still the one showing.
+    function next(s, ms) { setTimeout(function () { if (slides[at] === s && s.isConnected) go(at + 1); }, still ? 200 : ms); }
+    function isSerum(p) { return p.pump === 'serum'; }
+    function bottle(p, h, t) {
+      var ar = p.pump === 'serum' ? '444/1425' : '321/1545', cap = p.pump === 'serum' ? 'serum-cap' : 'pump-cap';
+      return '<div class="bottle" style="--ar:' + ar + ';--bh:' + h + '%;--bt:' + t + '%">' + img(p.pump + '-head', 'pump-head') + img(p.pump + '-body', 'pump-body') + img(cap, 'capimg') + '</div>';
+    }
+
+    var ACT = {
+      cap: function (a, s, p) {
+        a.innerHTML = bottle(p, p.pump === 'serum' ? 82 : 91, p.pump === 'serum' ? 11 : 5) + '<span class="pop-word" aria-hidden="true">Pop!</span>';
+        var b = $('.bottle', a), c = document.createElement('button'), im = $('.capimg', b), y0 = null, y = 0, moved = false;
+        b.insertAdjacentHTML('beforeend', '<span class="burst" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6].map(function (k) { return '<i style="--k:' + k + '"></i>'; }).join('') + '</span>');
+        c.type = 'button'; c.className = 'capbtn'; c.setAttribute('aria-label', 'Pop the cap off'); b.append(c);
+        var pop = function () { if (b.classList.contains('popped')) return; im.style.transform = ''; b.style.setProperty('--cy', y + 'px'); b.classList.add('popped'); c.remove(); next(s, 1250); };
+        c.addEventListener('pointerdown', function (e) { y0 = e.clientY; c.setPointerCapture(e.pointerId); im.style.transition = 'none'; });
+        c.addEventListener('pointermove', function (e) { if (y0 === null) return; y = Math.min(0, e.clientY - y0); im.style.transform = 'translateY(' + y + 'px)'; if (y < -46) pop(); });
+        c.addEventListener('click', pop);
+      },
+      pump: function (a, s, p) {
+        a.innerHTML = '<div class="side"><span class="blob">' + use('paste', '0 0 220 130') + '</span>' + use('brush-side', '0 0 900 190') + '</div><i class="drop"></i>' + bottle(p, isSerum(p) ? 128 : 150, 9);
+        var b = $('.bottle', a), side = $('.side', a), blob = $('.blob', a), drop = $('.drop', a), n = 0, busy = false;
+        $('.capimg', b).remove();
+        var serum = p.pump === 'serum', nx = serum ? .17 : .115, ny = serum ? .20 : .066;
+        var lay = function () {
+          var W = a.clientWidth, H = a.clientHeight, bh = H * (serum ? 1.28 : 1.5), bw = bh * (serum ? 444 / 1425 : 321 / 1545);
+          var left = W * (W < 560 ? .62 : .66), x = left - bw / 2 + bw * nx - 10, y = H * .09 + bh * ny, w = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches ? W * 1.05 : Math.min(W * .8, 620);
+          b.style.left = left + 'px'; side.style.cssText = 'width:' + w + 'px;height:' + w * 190 / 900 + 'px;left:' + (x - w * .828) + 'px;top:' + (y + H * .2) + 'px';
+          drop.style.left = x + 'px'; drop.style.top = y + 'px'; drop.style.setProperty('--fall', H * .2 + w * .02 + 'px');
+        };
+        lay(); new ResizeObserver(lay).observe(a);
+        var c = document.createElement('button'); c.type = 'button'; c.className = 'pumpbtn'; c.setAttribute('aria-label', 'Press the pump'); b.append(c);
+        c.addEventListener('click', function () {
+          if (busy || n > 1) return; busy = true; n++;
+          b.classList.add('press'); drop.classList.remove('go'); void drop.offsetWidth; drop.classList.add('go');
+          setTimeout(function () { b.classList.remove('press'); }, 240);
+          setTimeout(function () { blob.classList.add(n > 1 ? 'two' : 'one'); side.classList.add('hit'); setTimeout(function () { side.classList.remove('hit'); }, 160); busy = false; }, still ? 20 : 360);
+          $('.slide-text p', s).textContent = n > 1 ? 'Perfect.' : 'One more.';
+          if (n > 1) { b.classList.add('done-press'); next(s, 1300); }
+        });
+      },
+      power: function (a, s) {
+        a.innerHTML = '<div class="device" style="--ar:370/3310;--tilt:8deg">' + img('float-sonic-hd') + '<button type="button" class="dot" style="left:49.6%;top:67.6%;--dotc:#4aa8ee" aria-label="Turn the brush on"></button></div>';
+        $('.dot', a).addEventListener('click', function () { this.remove(); $('.device', a).classList.add('on'); $('.slide-text p', s).textContent = 'Bzzzzz.'; next(s, 1300); });
+      },
+      fill: function (a, s) {
+        a.innerHTML = '<div class="device" style="--ar:408/1500">' + img('float-flosser') + '<span class="water"><i></i></span><button type="button" class="tank" aria-label="Hold to fill the water tank"></button></div><span class="ml"><b>0</b><small> ml</small></span>';
+        var t = $('.tank', a), w = $('.water', a), n = $('.ml b', a), v = 0, on = false, last;
+        var tick = function (ts) { if (!on) return; v = Math.min(1, v + (last ? ts - last : 0) / 1500); last = ts; w.style.setProperty('--fill', v); n.textContent = Math.round(v * 300); if (v >= 1) { on = false; t.remove(); $('.slide-text p', s).textContent = 'Full.'; next(s, 900); } else requestAnimationFrame(tick); };
+        var start = function () { if (!on && v < 1) { on = true; last = 0; requestAnimationFrame(tick); } }, stop = function () { on = false; };
+        t.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (e) { t.addEventListener(e, stop); });
+        t.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } });
+      },
+      aim: function (a, s) {
+        a.innerHTML = '<div class="mirror"><div class="mouth">' + use('mouth', '0 0 1000 620') + '</div></div><div class="device" style="--ar:408/1500;height:74%;left:84%;top:88%;--tilt:-14deg;z-index:3">' + img('float-flosser') + '<button type="button" class="dot" style="left:23%;top:36.6%;width:190%;height:70%;margin:-35% -95%" aria-label="Move the nozzle to the mouth"></button></div>';
+        var d = $('.device', a), b = $('.dot', a), p = $('.slide-text p', s), n = 0; b.style.setProperty('--dotc', 'transparent');
+        b.addEventListener('click', function () {
+          if (!n++) { d.style.left = '62%'; d.style.top = '86%'; p.textContent = 'Good. Now press the power button.'; b.style.cssText = 'left:23%;top:36.6%;--dotc:#fff'; b.setAttribute('aria-label', 'Turn the flosser on'); }
+          else { b.remove(); d.classList.add('on'); p.textContent = 'Here we go.'; next(s, 900); }
+        });
+      },
+      brush: function (a, s, p) { scrub(a, s, p, false); },
+      jet: function (a, s, p) { scrub(a, s, p, true); },
+      done: function (a) {
+        a.innerHTML = '<div class="mirror"><div class="mouth grin">' + use('mouth', '0 0 1000 620') + '</div>' + [[12, 14, 15, 0], [80, 10, 11, .5], [88, 62, 15, 1], [6, 66, 10, 1.3], [60, 34, 8, .8], [36, 44, 7, .2]].map(function (k) { return '<span class="star" style="left:' + k[0] + '%;top:' + k[1] + '%;--z:' + k[2] + '%;--w:' + k[3] + 's">' + use('star', '0 0 100 100') + '</span>'; }).join('') + '</div>';
+      }
+    };
+
+    /* Brushing: wherever the brush rubs, foam stays. Ten spots along each row,
+       and every spot wants a few passes. The jet sprays water the same way. */
+    function scrub(a, s, p, jet) {
+      a.innerHTML = '<div class="mirror"><div class="mouth">' + use('mouth', '0 0 1000 620') + '<div class="scrub"><canvas></canvas></div></div></div>';
+      var z = $('.scrub', a), c = $('canvas', z), g = c.getContext('2d'), tool = document.createElement('div'), meter = $('.meter', s), W, H, D = Math.min(2, devicePixelRatio || 1);
+      tool.className = 'tool ' + (jet ? 'jet' : 'brush') + (cur === 'sonic' || jet ? ' buzz' : '');
+      tool.innerHTML = jet ? img('float-flosser') : use('brush-tool', '0 0 160 640'); if (jet) tool.style.height = '120%'; z.append(tool);
+      var bed = document.createElement('canvas'), top = document.createElement('canvas'), bg = bed.getContext('2d'), tg = top.getContext('2d'), made = 0, foam = [], drops = [], spots = [], x = 0, y = 0, lx = null, ly, live = true, going = false, total;
+      for (var r = 0; r < 2; r++) for (var i = 0; i < 9; i++) { var u = (i - 4) / 4; spots.push({ x: .5 + u * .29, y: (r ? .60 : .42) - u * u * .055, n: 0 }); }
+      total = spots.length * 5;
+      var fit = function () { W = z.clientWidth; H = z.clientHeight; [[c, g], [bed, bg], [top, tg]].forEach(function (k) { k[0].width = W * D; k[0].height = H * D; k[1].setTransform(D, 0, 0, D, 0, 0); }); if (lx === null) place(W * .8, H * .86); paint(0); };
+      var place = function (nx, ny) { x = nx; y = ny; tool.style.transform = jet ? 'translate(' + (x - H * .06) + 'px,' + y + 'px) rotate(-10deg)' : 'translate(' + x + 'px,' + y + 'px) rotate(-38deg) translate(-50%,-17%)'; };
+      // Foam is a soft white bed with bubbles sitting on it. A bubble is drawn live
+      // while it swells, then stamped down, so a mouthful costs no more than a few.
+      var dot = function (g, q, k) {
+        var R = q.r * k, h = g.createRadialGradient(q.x - R * .3, q.y - R * .35, R * .1, q.x, q.y, R);
+        if (q.bed) { h.addColorStop(0, '#fff'); h.addColorStop(.75, '#fffffff2'); h.addColorStop(1, '#ffffff00'); }
+        else { h.addColorStop(0, '#fff'); h.addColorStop(.55, '#ffffffb3'); h.addColorStop(.86, q.t ? p.paste : '#f1f6ff'); h.addColorStop(1, 'rgba(70,50,130,.16)'); }
+        g.fillStyle = h; g.beginPath(); g.arc(q.x, q.y, R, 0, 7); g.fill();
+      };
+      var paint = function () {
+        if (!W || !H) { going = false; return; }
+        g.clearRect(0, 0, W, H); var now = performance.now(), more = false;
+        foam = foam.filter(function (q) { if (now - q.at < 260) return more = true; dot(q.bed ? bg : tg, q, 1); return false; });
+        var grow = function (q) { var k = 1 - Math.pow(1 - Math.max(0, now - q.at) / 260, 3); dot(g, q, Math.max(.05, k)); };
+        g.drawImage(bed, 0, 0, W, H); foam.forEach(function (q) { if (q.bed) grow(q); });
+        g.drawImage(top, 0, 0, W, H); foam.forEach(function (q) { if (!q.bed) grow(q); });
+        drops = drops.filter(function (q) { q.x += q.vx; q.y += q.vy; q.vy += .35; return q.y < H + 20 && --q.life; });
+        drops.forEach(function (q) { g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); });
+        going = more || drops.length > 0; if (going) requestAnimationFrame(paint);
+      };
+      var kick = function () { if (!going) { going = true; requestAnimationFrame(paint); } };
+      var move = function (nx, ny) {
+        if (!live) return;
+        nx = Math.max(0, Math.min(W, nx)); ny = Math.max(0, Math.min(H, ny));
+        if (lx === null) { lx = nx; ly = ny; }
+        var d = Math.hypot(nx - lx, ny - ly); place(nx, ny);
+        if (d < W * .022) return; lx = nx; ly = ny;
+        var on = Math.abs(nx / W - .5) < .42 && Math.abs(ny / H - .5) < .32, rad = W * (jet ? .08 : .085), k;
+        if (on) for (k = 0; k < (jet ? 5 : 8); k++) {
+          if (jet) drops.push({ x: nx, y: ny, vx: (Math.random() - .5) * 7, vy: -Math.random() * 5, r: 2 + Math.random() * W * .008, life: 60, c: k % 2 ? '#7fdcffcc' : '#ffffffe6' });
+else if (made < 1500) { made++; var lay = k < 3; foam.push({ bed: lay, x: nx + (Math.random() - .5) * W * .17, y: ny + (Math.random() - .5) * W * .13, r: W * (lay ? .026 + Math.random() * .026 : .005 + Math.pow(Math.random(), 2.4) * .021), t: Math.random() < .5, at: performance.now() }); }
+        }
+        kick();
+        spots.forEach(function (q) { if (q.n < 5 && Math.hypot(q.x * W - nx, q.y * H - ny) < rad) q.n++; });
+        var v = spots.reduce(function (t, q) { return t + q.n; }, 0) / total; meter.style.setProperty('--m', v);
+        if (v > .93) finish();
+      };
+      var finish = function () {
+        if (!live) return; live = false; meter.style.setProperty('--m', 1); $('.slide-text p', s).textContent = jet ? 'Splash.' : 'That’s foam. Rinse!';
+        setTimeout(function () { z.classList.add('rinse'); }, still ? 0 : 650); next(s, 1700);
+      };
+      z.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' && !e.buttons && e.pressure === 0) return; var b = z.getBoundingClientRect(); move((e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height); });
+      z.addEventListener('pointerdown', function (e) { var b = z.getBoundingClientRect(); lx = null; move(e.clientX - b.left, e.clientY - b.top); });
+      $('[data-auto]', s).addEventListener('click', function () {
+        this.disabled = true; var t0 = performance.now();
+        (function run(ts) { if (!live || !s.isConnected || slides[at] !== s) return; var k = (ts - t0) / 2600, row = k % 1 < .5 ? .44 : .6; if (k > 4) return finish(); move(W * (.5 + .32 * Math.sin(k * 14)), H * (row + .05 * Math.cos(k * 31))); requestAnimationFrame(run); })(t0);
+      });
+      fit(); new ResizeObserver(function () { if (z.clientWidth !== W || z.clientHeight !== H) fit(); }).observe(z);
+    }
+    build('mint');
+  })();
 
   /* --- Rise on arrival ------------------------------------------------------ */
   $$('.product-card, .feature-card, .related-card, .sg-store, .sg-note, .shelf li').forEach(function (el) {
@@ -639,16 +836,15 @@
   } else risers.forEach(function (el) { el.classList.add('is-in'); });
 
   /* --- Everything tied to scroll position, in one pass ---------------------- */
-  var header = $('.site-header'), lastY = scrollY, lathers = $$('.lather'), pack = $('[data-pack]'), dock = $('.dock'), ask = $('.ask');
+  var header = $('.site-header'), lastY = scrollY, lathers = $$('.lather'), dock = $('.dock'), ask = $('.ask'), shelf = $('.shelf');
   function onScroll() {
     var y = scrollY, vh = innerHeight;
     if (header && Math.abs(y - lastY) > 6) {
       header.classList.toggle('is-away', y > lastY && y > 260 && !$('.main-nav-open')); lastY = y;
     }
-    if (dock) dock.hidden = $('.wall').getBoundingClientRect().top > vh * .4 || ask.getBoundingClientRect().top < vh * .75;
+    if (dock) dock.hidden = shelf.getBoundingClientRect().top > vh * .3 || ask.getBoundingClientRect().top < vh * .75;
     if (still) return;
     lathers.forEach(function (l, i) { l.style.setProperty('--slide', ((i % 2 ? -1 : 1) * y * .12).toFixed(1)); });
-    if (pack) { var b = pack.getBoundingClientRect(); pack.style.setProperty('--p', clamp((vh * .15 - b.top) / (b.height - vh * 1.15)).toFixed(3)); }
   }
   var queued = false, queue = function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; onScroll(); }); } };
   addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); onScroll();
