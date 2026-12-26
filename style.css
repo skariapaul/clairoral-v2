@@ -1665,6 +1665,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .act img { -webkit-user-drag: none; }
 .pips { position: absolute; z-index: 5; left: 4.6vw; bottom: clamp(100px, 11.6vw, 196px); display: flex; align-items: center; gap: 10px; }
 .pips button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 44px; height: 44px; display: grid; place-items: center; border-radius: 99px; font-weight: 800; font-size: 16px; background: #ffffff80; transition: background-color .3s, color .3s, min-width .4s var(--ease); }
+.pips .mute { margin-left: 8px; background: #0000; border: 2px solid; } .mute .hush, .mute.off .loud { display: none; } .mute.off .hush { display: inline; }
 .pips button[aria-current="step"] { background: var(--ink); color: #fff; min-width: 76px; }
 .pips button:focus-visible, .act button:focus-visible, .slide-text button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .textlike { all: unset; cursor: pointer; font-size: 16px; font-weight: 700; border-bottom: 2px solid; padding: 8px 0 3px; }

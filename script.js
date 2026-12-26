@@ -665,7 +665,50 @@
     var buy = $('.buy'), shown = {};
     // The phone buzzes along with the two products that buzz. Android browsers do
     // this; iPhones have no vibration for web pages, so there it is simply silent.
-    var buzz = function (p) { if (!still && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
+    // The motor, for ears: a low hum for the brush, a pulsing spray for the flosser.
+    // Runs only while a finger does, fades out after, and can be switched off.
+    // Browsers keep sound locked until a tap, so it is woken by the tap on the product.
+    var SND = (function () {
+      var A, kits = {}, k, t, z, on = true;
+      try { on = localStorage.getItem('clair-buzz') !== 'off'; } catch (e) {}
+      var make = function (jet) {
+        var out = A.createGain(), low = A.createBiquadFilter(), osc = function (type, f, v) { var o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(low); o.start(); };
+        out.gain.value = 0; out.connect(A.destination); low.type = 'lowpass'; low.frequency.value = jet ? 700 : 1150; low.connect(out);
+        if (jet) {
+          osc('sawtooth', 88, .75); osc('triangle', 176.6, .5);
+          var n = A.createBufferSource(), b = A.createBuffer(1, A.sampleRate, A.sampleRate), d = b.getChannelData(0), band = A.createBiquadFilter(), pulse = A.createGain(), lfo = A.createOscillator(), depth = A.createGain();
+          for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          n.buffer = b; n.loop = true; band.type = 'bandpass'; band.frequency.value = 2600; band.Q.value = .7; pulse.gain.value = .5; lfo.frequency.value = 23; depth.gain.value = .42;
+          lfo.connect(depth); depth.connect(pulse.gain); n.connect(band); band.connect(pulse); pulse.connect(out); n.start(); lfo.start();
+        } else { osc('sawtooth', 132, 1); osc('square', 264.8, .45); osc('sawtooth', 133.4, .5); }
+        return out.gain;
+      };
+      var api = {
+        on: function () { return on; },
+        wake: function (id) {
+          var C = window.AudioContext || window.webkitAudioContext; if (!C || (id !== 'sonic' && id !== 'flosser')) { api.rest(); k = null; return; }
+          try {
+            // 'ambient' obeys the silent switch and leaves the visitor's music playing.
+            if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+            clearTimeout(z); A = A || new C(); if (A.state !== 'running') A.resume(); k = kits[id] = kits[id] || make(id === 'flosser');
+          } catch (e) { k = null; }
+        },
+        run: function (ms) {
+          if (!on || !k) return; clearTimeout(z); if (A.state !== 'running') A.resume();
+          k.setTargetAtTime(k === kits.flosser ? .15 : .11, A.currentTime, .03); clearTimeout(t); t = setTimeout(api.stop, ms);
+        },
+        stop: function () { clearTimeout(t); if (!A) return; for (var i in kits) { kits[i].cancelScheduledValues(A.currentTime); kits[i].setTargetAtTime(0, A.currentTime, .05); } },
+        // Asleep only between runs: an iPhone may not let a mere drag wake it again.
+        rest: function () { api.stop(); clearTimeout(z); z = setTimeout(function () { if (A && A.state === 'running') A.suspend(); }, 700); },
+        flip: function () { on = !on; try { localStorage.setItem('clair-buzz', on ? 'on' : 'off'); } catch (e) {} if (on) api.run(260); else api.stop(); return on; }
+      };
+      document.addEventListener('visibilitychange', function () { if (document.hidden) api.rest(); });
+      return api;
+    })();
+    var buzz = function (p) {
+      if (!p) SND.stop(); else if (typeof p === 'number') SND.run(Math.max(p, 220));
+      if (!still && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {}
+    };
     // iPhones have no vibrate(). What they do have is a switch that ticks when a
     // finger flips it, so an invisible one lies under the finger: one tick per tap
     // on a power button, and a run of ticks while brushing. Does nothing elsewhere.
@@ -703,7 +746,7 @@
     });
 
     /* Slides -------------------------------------------------------------------- */
-    function build(id) {
+    function build(id, first) {
       shown[id] = false; root.classList.remove('calm');
       cur = id; at = 0; var p = P[id];
       root.style.setProperty('--tint', p.tint); root.style.setProperty('--paste', p.paste);
@@ -715,9 +758,12 @@
         if (s === 'brush' || s === 'jet') extra = '<div class="meter"><i></i></div><div class="row"><button type="button" class="textlike" data-auto>Do it for me</button></div>';
 if (s === 'done') extra = '<div class="row"><button type="button" class="button button-ink" data-buy>Buy now</button><a class="button button-light" href="#featured">See the collection</a></div><div class="row"><button type="button" class="textlike" data-again>Pick something else</button></div>';
         return '<section class="slide slide-' + s + '" data-s="' + s + '" inert><div class="slide-text"><h2 class="shout" tabindex="-1">' + t[0] + '</h2><p>' + t[1] + '</p>' + extra + '</div><div class="act"></div></section>';
-      }).join('') + '<div class="pips" role="group" aria-label="Steps">' + p.steps.map(function (s, i) { return '<button type="button" aria-label="Step ' + (i + 1) + ': ' + SAY[s][0].replace('&nbsp;', ' ').replace('&rsquo;', '’') + '">' + (i + 1) + '</button>'; }).join('') + '</div></div>';
-      track = $('.track', host); slides = $$('.slide', track); pips = $$('.pips button', track);
-      pips.forEach(function (b, i) { b.addEventListener('click', function () { go(i); }); });
+      }).join('') + '<div class="pips" role="group" aria-label="Steps">' + p.steps.map(function (s, i) { return '<button type="button" aria-label="Step ' + (i + 1) + ': ' + SAY[s][0].replace('&nbsp;', ' ').replace('&rsquo;', '’') + '">' + (i + 1) + '</button>'; }).join('') + (id === 'sonic' || id === 'flosser' ? '<button type="button" class="mute"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5h3.6L12 18.5v-13L7.600 9.500Z"/><path class="loud" d="M15.500 9.200a4 4 0 0 1 0 5.600M18.200 6.500a7.800 7.800 0 0 1 0 11"/><path class="hush" d="m16 9.500 5 5m0-5-5 5"/></svg></button>' : '') + '</div></div>';
+      track = $('.track', host); slides = $$('.slide', track); pips = $$('.pips button:not(.mute)', track);
+      pips.forEach(function (b, i) { b.addEventListener('click', function () { SND.wake(cur); go(i); }); });
+      var mute = $('.mute', track), say = function () { mute.classList.toggle('off', !SND.on()); mute.setAttribute('aria-label', SND.on() ? 'Turn the buzzing sound off' : 'Turn the buzzing sound on'); };
+      if (mute) { say(); mute.addEventListener('click', function () { SND.wake(cur); SND.flip(); say(); }); }
+      SND.wake(first ? '' : id);
       var again = $('[data-again]', track);
       again.addEventListener('click', function () { $('#cabinet').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
       $('[data-buy]', track).addEventListener('click', function () { offer(cur); });
@@ -776,7 +822,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       },
       power: function (a, s) {
         a.innerHTML = '<div class="device" style="--ar:370/3310;--tilt:8deg">' + img('float-sonic-hd') + '<button type="button" class="dot" style="left:49.6%;top:67.6%;--dotc:#4aa8ee" aria-label="Turn the brush on"></button></div>';
-        $('.dot', a).addEventListener('click', function () { var d = this; d.style.visibility = 'hidden'; d.disabled = true; setTimeout(function () { d.remove(); }, 400); $('.device', a).classList.add('on'); $('.slide-text p', s).textContent = 'Bzzzzz.'; buzz(1200); next(s, 1300); });
+        $('.dot', a).addEventListener('click', function () { SND.wake(cur); var d = this; d.style.visibility = 'hidden'; d.disabled = true; setTimeout(function () { d.remove(); }, 400); $('.device', a).classList.add('on'); $('.slide-text p', s).textContent = 'Bzzzzz.'; buzz(1200); next(s, 1300); });
       },
       fill: function (a, s) {
         a.innerHTML = '<div class="device" style="--ar:408/1500">' + img('float-flosser') + '<span class="water"><i></i></span><button type="button" class="tank" aria-label="Hold to fill the water tank"></button></div><span class="ml"><b>0</b><small> ml</small></span>';
@@ -876,7 +922,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
 
     /* The offer ------------------------------------------------------------------- */
     function offer(id) {
-      var o = SHOP[id], go = $('.buy-go', buy); shown[id] = true; buzz(0); root.classList.add('calm');
+      var o = SHOP[id], go = $('.buy-go', buy); shown[id] = true; buzz(0); SND.rest(); root.classList.add('calm');
       buy.style.setProperty('--tint', P[id].tint);
       $('.buy-art', buy).innerHTML = '<span class="pick-art">' + $('[data-pick=' + id + '] .pick-art', cab).innerHTML + '</span>';
       $('#buy-name').textContent = o.n; $('.buy-what', buy).textContent = o.d;
@@ -957,12 +1003,13 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       z.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' && !e.buttons && e.pressure === 0) return; var b = z.getBoundingClientRect(); move((e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height); });
       z.addEventListener('pointerdown', function (e) { var b = z.getBoundingClientRect(); lx = null; move(e.clientX - b.left, e.clientY - b.top); });
       $('[data-auto]', s).addEventListener('click', function () {
+        SND.wake(cur);
         this.disabled = true; var t0 = performance.now();
         (function run(ts) { if (!live || !s.isConnected || slides[at] !== s) return; var k = (ts - t0) / 2600, row = k % 1 < .5 ? .675 : .73, u = Math.sin(k * 14); if (k > 4) return finish(); move(W * (.5 + .155 * u), H * (row - .02 * u * u + .015 * Math.cos(k * 31))); requestAnimationFrame(run); })(t0);
       });
       fit(); new ResizeObserver(function () { if (z.clientWidth !== W || z.clientHeight !== H) fit(); }).observe(z);
     }
-    build('mint');
+    build('mint', true);
   })();
 
   /* --- Rise on arrival ------------------------------------------------------ */
