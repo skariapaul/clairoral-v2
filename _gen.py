@@ -5,7 +5,6 @@ is lifted straight out of range.html so these pages cannot drift from it, with
 paths made root-relative because they live two directories down.
 """
 import json, re, html, os, unicodedata
-from _reviews import reviews_block
 from _catalog import load_products
 
 src = open('range.html', encoding='utf-8').read()
@@ -60,22 +59,32 @@ CATEGORY = {'devices': 'Devices', 'whitening': 'Whitening', 'toothpaste': 'Tooth
             'brushes': 'Toothbrushes', 'floss': 'Floss & interdental',
             'tongue': 'Tongue care', 'ortho': 'Orthodontic'}
 
-# Longer copy the site already carries for four products; reused, not reinvented.
+# Plain facts and jokes only: no efficacy, safety, ingredient or comparison
+# claims anywhere on the site (Dec 2026). Keep it that way when editing.
 LEDE = {
-    'cr310': 'Two pumps on the brush, thirty seconds to blend. V34 purple pigments cancel '
-             'yellow tones on contact, so the difference shows from the first try.',
-    'cr320': 'Nano-hydroxyapatite — a mineral the body already recognises — with '
-             'theobromine and xylitol, in a pump that gives you the same dose every time.',
-    'cr409': 'Up to 40,000 vibrations a minute across five modes, with a timer that paces '
-             'you through two minutes. One charge lasts up to 45 days.',
-    'cr503': 'For the gaps a brush cannot reach. Five modes and eight pressure levels, '
-             'cordless and rechargeable — and far easier to live with if you wear braces.',
-    'pf-refill': 'Fifty single-loop floss picks to top up your PocketFloss dispenser, with a '
-                 'pick on the other end for what the floss leaves behind.',
-    'interfloss': 'Floss on one side, a soft tapered interdental brush on the other. The '
-                  'bristles lift plaque from tight spaces while staying gentle on gums.',
-    'tc-rainbow': 'A toothed, U-shaped stainless steel cleaner with a soft serrated edge that '
-                  'clears the tongue in a few gentle passes. Finished in rainbow titanium.',
+    "cr409": "Five modes, a built-in timer and a charger. It buzzes. You do the rest.",
+    "brush-heads": "Fresh heads for your SoniClair 40000. Two in a pack.",
+    "cr503": "A little jet of water you can take anywhere. Five modes, eight pressure levels, no cord.",
+    "cr310": "It’s purple. Two pumps on the brush, then brush. Purple mint, in a 30 ml pump.",
+    "cr311": "Seven applications in one very purple box.",
+    "cr320": "The green one. Breezy mint, in a 60 g pump that stands up on its own.",
+    "cr325": "The pink one. Icy peach, in a 60 g pump that stands up on its own.",
+    "cr180": "The classic brush, in medium.",
+    "cr150": "The classic brush, in soft.",
+    "cr120": "The classic brush, in ultra soft.",
+    "cr110": "The classic brush, in ultra soft.",
+    "cr228": "Floss on one end, pick on the other. Twenty-five in a box.",
+    "cr090": "Floss on one end, pick on the other. Fifty in a pouch.",
+    "cr235": "Ten floss picks in a case that fits your smallest bag.",
+    "pf-refill": "Fifty more picks for your PocketFloss case.",
+    "interfloss": "Floss on one end, a tiny brush on the other. Fifty in a case.",
+    "cr220": "Copper, U-shaped and quietly good-looking.",
+    "cr210": "Stainless steel, with a handle in four colours. Pick yours.",
+    "tc-loop": "One loop of stainless steel. That’s it.",
+    "tc-rainbow": "Stainless steel with a rainbow finish. Too pretty for the drawer.",
+    "cr242": "Fine bristles on a grippy handle.",
+    "cr124": "Two brushes in a set, made to go with braces.",
+    "cr259": "Orthodontic wax in a case that fits your pocket."
 }
 
 
@@ -102,24 +111,91 @@ for p in products:
 # and instructions to staff about which claims to avoid. None of that belongs on
 # a public page, and no keyword filter is worth trusting with the job.
 SPECS = {
-    'cr409': ['40,000 vibrations a minute', 'Five modes', 'Smart timer',
-              'Rechargeable, up to 45 days per charge'],
-    'cr503': ['Five modes', 'Eight pressure levels', 'Cordless and rechargeable'],
-    'cr310': ['Purple V34 colour corrector', 'Peroxide-free'],
-    'cr311': ['Peroxide-free PAP formula', 'Seven applications'],
-    'cr320': ['Nano-hydroxyapatite and theobromine', 'With xylitol', 'Breezy mint',
-              '60 g pump dispenser'],
-    'cr325': ['Daily fluoride', 'With xylitol', 'Icy peach', '60 g pump dispenser'],
-    'cr210': ['Stainless steel', 'Anti-slip handle'],
-    'tc-loop': ['Stainless steel loop', 'Removes bacteria', 'Reduces bad breath'],
-    'cr220': ['Pure copper', 'U-shaped, flexes to fit'],
-    'tc-rainbow': ['Stainless steel', 'Toothed U-shape', 'Soft serrated scraping edge',
-                   'Rainbow titanium finish'],
-    'cr090': ['50 picks per pouch'],
-    'cr228': ['25 picks per box'],
-    'pf-refill': ['50 floss picks', 'Refills the PocketFloss dispenser', 'Clear storage case'],
-    'interfloss': ['2-in-1 floss and interdental pick', 'Tapered soft bristles', '50 picks'],
-    'cr124': ['Two-piece set for braces wearers'],
+    "cr409": [
+        "Five modes",
+        "Built-in timer",
+        "Rechargeable"
+    ],
+    "cr503": [
+        "Five modes",
+        "Eight pressure levels",
+        "Cordless, rechargeable"
+    ],
+    "cr310": [
+        "Purple mint flavour",
+        "30 ml pump"
+    ],
+    "cr311": [
+        "Seven applications"
+    ],
+    "cr320": [
+        "Breezy mint flavour",
+        "60 g pump"
+    ],
+    "cr325": [
+        "Icy peach flavour",
+        "60 g pump"
+    ],
+    "cr210": [
+        "Stainless steel",
+        "Four handle colours"
+    ],
+    "tc-loop": [
+        "Stainless steel"
+    ],
+    "cr220": [
+        "Copper",
+        "U-shaped"
+    ],
+    "tc-rainbow": [
+        "Stainless steel",
+        "Rainbow finish"
+    ],
+    "cr090": [
+        "50 picks per pouch"
+    ],
+    "cr228": [
+        "25 picks per box"
+    ],
+    "cr235": [
+        "10 picks",
+        "Pocket-size case"
+    ],
+    "pf-refill": [
+        "50 picks",
+        "Clear storage case"
+    ],
+    "interfloss": [
+        "50 picks",
+        "Clear storage case"
+    ],
+    "cr124": [
+        "Set of two",
+        "Two colours"
+    ],
+    "brush-heads": [
+        "Two per pack",
+        "Fits SoniClair 40000"
+    ],
+    "cr180": [
+        "Medium",
+        "0.18 mm bristles"
+    ],
+    "cr150": [
+        "Soft",
+        "0.15 mm bristles"
+    ],
+    "cr120": [
+        "Ultra soft",
+        "0.12 mm bristles"
+    ],
+    "cr110": [
+        "Ultra soft",
+        "0.12 mm bristles"
+    ],
+    "cr259": [
+        "Travel case included"
+    ]
 }
 
 
@@ -227,7 +303,7 @@ for p in products:
         cat=p['category'], cat_lower=p['cat_label'].lower(), lede=esc(p['lede']),
         specs=specs_list(p), gallery=gallery(p), figcaption=figcaption(p),
         related=related(p, products),
-        reviews=reviews_block(p['id']),
+        reviews='',        # customer reviews made claims for us; see _reviews.py
         tint=p['tint'], pid=p['id'],
         subject=subject)
 

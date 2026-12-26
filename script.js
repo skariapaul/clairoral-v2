@@ -538,9 +538,9 @@
 })();
 
 /* ===========================================================================
-   Fluid layer (v55). Everything here decorates markup that already reads
-   correctly without it. Under a reduced-motion preference the colour fields
-   paint a single still frame and nothing is pinned, drifting or scrubbed.
+   Sink layer (v56). Decorates markup that already reads correctly without it.
+   Under a reduced-motion preference the water stays a still picture, the
+   scenes are a plain stack and the pouch arrives packed.
    =========================================================================== */
 (function () {
   'use strict';
@@ -549,76 +549,85 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
 
-  /* --- Colour field --------------------------------------------------------
-     One small fragment shader: three colours folded through each other. It is
-     drawn at a quarter of the size and scaled up - it has no edges to lose -
-     capped at 30 frames a second, and stopped while off screen. */
-  var FRAG = 'precision mediump float;uniform vec2 r,m;uniform float t;uniform vec3 a,b,c;' +
-    'void main(){vec2 p=gl_FragCoord.xy/r.y;vec2 q=p*1.5;' +
-    'vec2 d=p-m;float k=exp(-dot(d,d)*7.);q+=d*k*1.3;' +
-    'for(int i=1;i<5;i++){float f=float(i);' +
-    'q.x+=.55/f*sin(f*1.5*q.y+t*.32+f*1.7);q.y+=.5/f*cos(f*1.4*q.x-t*.27+f*2.3);}' +
-    'float u=.5+.5*sin(q.x*1.5+q.y*.6);float v=.5+.5*cos(q.y*1.7-q.x*.5+1.);' +
-    'vec3 o=mix(a,b,smoothstep(.35,1.,u)*.85);o=mix(o,c,smoothstep(.45,1.,v)*.8);' +
-    'gl_FragColor=vec4(o,1.);}';
-  var rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); };
-  var palette = function (s) { return s.split(',').map(rgb); };
+  /* --- Water ----------------------------------------------------------------
+     Tiles seen through moving water: two drifting cell patterns give the bright
+     caustic net, and their slope bends the tile grid. Drawn at half size, 30
+     frames a second at most, and only while it can actually be seen. */
+  var FRAG = 'precision highp float;uniform vec2 r,m;uniform float t,u,s;uniform vec3 a,b;' +
+    'vec2 h(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}' +
+    'float w(vec2 p,float k){vec2 i=floor(p),f=p-i;float d=1.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y));vec2 o=.5+.42*sin(k+6.28*h(i+g));vec2 q=g+o-f;d=min(d,dot(q,q));}return sqrt(d);}' +
+    'float n(vec2 p){vec2 q=p+.12*sin(p.yx*2.1+t*.5);return min(w(q,t*.8),w(q*1.35+4.,t*1.05)+.08);}' +
+    'void main(){vec2 p=(gl_FragCoord.xy/s-vec2(0.,r.y/s))/170.;p.y=-p.y;vec2 e=vec2(.05,0.);' +
+    'vec2 d=(gl_FragCoord.xy-m)/s;float l=length(d);p+=normalize(d+.01)*sin(l*.055-t*7.)*exp(-l*.011)*.09*u;' +
+    'float c=n(p);vec2 g=vec2(n(p+e)-c,n(p+e.yx)-c)/.05*smoothstep(.05,.3,c);' +
+    'vec2 q=(p-g*.075)*1.5;vec2 k=abs(fract(q)-.5);float o=smoothstep(.462,.485,max(k.x,k.y));' +
+    'float v=fract(sin(dot(floor(q),vec2(12.9,78.2)))*437.5)*.10;' +
+    'vec3 z=mix(a,b,.28+v+c*.32);c=max(c,.1);z=mix(z,vec3(1.),o*.34);z+=pow(c,3.2)*vec3(.62,.66,.6);gl_FragColor=vec4(z,1.);}';
+  var HUES = { aqua: [[.36, .85, .84], [.06, .60, .70]], grape: [[.50, .27, .90], [.22, .06, .52]] };
 
-  function fluid(canvas, colors) {
-    var gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
-    if (!gl) { canvas.remove(); return null; }
-    var prog = gl.createProgram();
-    [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, FRAG]].forEach(function (s) {
-      var sh = gl.createShader(s[0]); gl.shaderSource(sh, s[1]); gl.compileShader(sh); gl.attachShader(prog, sh);
+  function water(host) {
+    var c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true');
+    var gl = c.getContext('webgl', { antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
+    if (!gl) return;
+    var pr = gl.createProgram();
+    [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, FRAG]].forEach(function (x) {
+      var sh = gl.createShader(x[0]); gl.shaderSource(sh, x[1]); gl.compileShader(sh); gl.attachShader(pr, sh);
     });
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return null; }
-    gl.useProgram(prog);
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;       // the still picture stays
+    gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    var at = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['r', 'm', 't', 'a', 'b', 'c'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
-
-    var now = colors.map(function (c) { return c.slice(); }), goal = colors;
-    var mouse = [.8, .5], aim = [.8, .5], on = false, last = 0, time = 8, raf = 0;
+    var at = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ['r', 'm', 't', 'u', 's', 'a', 'b'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    var hue = HUES[host.dataset.water] || HUES.aqua, S = .5, on = false, last = 0, time = 3, mx = 0, my = 0, stir = 0;
+    host.prepend(c);
     var size = function () {
-      canvas.width = Math.max(2, canvas.clientWidth / 4 | 0); canvas.height = Math.max(2, canvas.clientHeight / 4 | 0);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      c.width = Math.max(2, host.clientWidth * S | 0); c.height = Math.max(2, host.clientHeight * S | 0);
+      gl.viewport(0, 0, c.width, c.height); draw();
     };
     var draw = function () {
-      for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) now[i][j] += (goal[i][j] - now[i][j]) * (still ? 1 : .09);
-      mouse[0] += (aim[0] - mouse[0]) * .06; mouse[1] += (aim[1] - mouse[1]) * .06;
-      gl.uniform2f(U.r, canvas.width, canvas.height); gl.uniform2f(U.m, mouse[0], mouse[1]); gl.uniform1f(U.t, time);
-      gl.uniform3fv(U.a, now[0]); gl.uniform3fv(U.b, now[1]); gl.uniform3fv(U.c, now[2]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform2f(U.r, c.width, c.height); gl.uniform2f(U.m, mx * S, c.height - my * S);
+      gl.uniform1f(U.t, time); gl.uniform1f(U.u, stir); gl.uniform1f(U.s, S);
+      gl.uniform3fv(U.a, hue[0]); gl.uniform3fv(U.b, hue[1]); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
+    // Covered by the next scene counts as out of sight, though it still intersects.
+    var scene = host.closest('.scene');
+    var covered = function () { return scene && scene.getBoundingClientRect().bottom < innerHeight; };
     var loop = function (ts) {
       if (!on) return;
-      raf = requestAnimationFrame(loop);
-      if (ts - last < 32) return;
-      time += Math.min(.1, (ts - last) / 1000) * 1.1; last = ts; draw();
+      requestAnimationFrame(loop);
+      if (ts - last < 32 || covered()) return;
+      time += Math.min(.1, (ts - last) / 1000); last = ts; stir *= .975; draw();
     };
-    new ResizeObserver(function () { size(); draw(); }).observe(canvas);
-    if (!still) {
-      new IntersectionObserver(function (e) {
-        on = e[e.length - 1].isIntersecting; cancelAnimationFrame(raf);
-        if (on) raf = requestAnimationFrame(loop);
-      }).observe(canvas);
-      canvas.parentNode.addEventListener('pointermove', function (e) {
-        var b = canvas.getBoundingClientRect();
-        aim = [(e.clientX - b.left) / b.height, 1 - (e.clientY - b.top) / b.height];
-      }, { passive: true });
-    }
-    return { to: function (c) { goal = c; if (still) draw(); } };
+    new ResizeObserver(size).observe(host);
+    new IntersectionObserver(function (e) {
+      var now = e[e.length - 1].isIntersecting; if (now && !on) requestAnimationFrame(loop); on = now;
+    }).observe(host);
+    host.addEventListener('pointermove', function (e) {
+      var b = c.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; stir = Math.min(1, stir + .08);
+    }, { passive: true });
   }
-  $$('canvas[data-fluid]').forEach(function (c) { fluid(c, palette(c.dataset.fluid)); });
+  if (!still) $$('[data-water]').forEach(water);
 
-  /* --- Header steps aside on the way down, returns on the way up ----------- */
-  var header = $('.site-header'), lastY = scrollY;
+  /* --- Things you can move: floating packs, polaroids ----------------------- */
+  $$('.floats img, .polaroids li').forEach(function (el) {
+    var x = 0, y = 0, sx, sy;
+    el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button || (el.matches('li') && e.pointerType !== 'mouse')) return;
+      sx = e.clientX - x; sy = e.clientY - y; el.classList.add('held'); el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!el.classList.contains('held')) return;
+      x = e.clientX - sx; y = e.clientY - sy;
+      el.style.setProperty('--dx', x + 'px'); el.style.setProperty('--dy', y + 'px');
+    });
+    ['pointerup', 'pointercancel'].forEach(function (n) { el.addEventListener(n, function () { el.classList.remove('held'); }); });
+  });
 
-  /* --- Rise on arrival ----------------------------------------------------- */
-  $$('.product-card, .feature-card, .review, .related-card, .sg-store, .sg-note').forEach(function (el) {
+  /* --- Rise on arrival ------------------------------------------------------ */
+  $$('.product-card, .feature-card, .related-card, .sg-store, .sg-note, .shelf li').forEach(function (el) {
     if (el.getBoundingClientRect().top > innerHeight) el.setAttribute('data-rise', '');
   });
   var risers = $$('[data-rise]');
@@ -629,131 +638,18 @@
     risers.forEach(function (el) { rise.observe(el); });
   } else risers.forEach(function (el) { el.classList.add('is-in'); });
 
-  /* --- Statement, one word at a time --------------------------------------- */
-  var words = [], statement = $('[data-words]');
-  if (statement && !still) {
-    var parts = statement.textContent.split(' ');
-    statement.textContent = '';
-    parts.forEach(function (w, i) {
-      var s = document.createElement('span'); s.textContent = w;
-      if (i) statement.append(' ');
-      statement.append(s); words.push(s);
-    });
-  }
-
-  /* --- The stage ------------------------------------------------------------ */
-  var stage = $('.fx-stage'), panels = $$('.fx-panel'), current = -1, field, pin, tabs = [];
-  if (stage && !still && innerHeight > 520) {
-    pin = $('.fx-stage-pin'); stage.classList.add('is-live');
-    var schemes = panels.map(function (p) { return palette(p.dataset.colors); });
-    field = fluid($('.fluid', pin), schemes[0]);
-    var nav = $('.fx-stage-nav'); nav.hidden = false; tabs = $$('button', nav);
-    var goTo = function (i) {
-      var run = stage.offsetHeight - innerHeight;
-      scrollTo({ top: stage.getBoundingClientRect().top + scrollY + run * (i + .5) / panels.length, behavior: 'smooth' });
-    };
-    tabs.forEach(function (b, i) { b.addEventListener('click', function () { goTo(i); }); });
-    // Every panel stays readable to assistive tech, so focus must bring its own into view.
-    panels.forEach(function (p, i) { p.addEventListener('focusin', function () { if (i !== current) goTo(i); }); });
-  }
-  function showPanel(i) {
-    if (i === current) return;
-    current = i;
-    panels.forEach(function (p, n) {
-      p.classList.toggle('is-active', n === i); p.classList.toggle('is-past', n < i); p.classList.toggle('is-next', n > i);
-    });
-    tabs.forEach(function (b, n) { b.setAttribute('aria-current', String(n === i)); });
-    pin.classList.toggle('is-dark', panels[i].hasAttribute('data-dark'));
-    var c = palette(panels[i].dataset.colors);
-    if (field) field.to(c); else pin.style.background = panels[i].dataset.colors.split(',')[0];
-  }
-
-  /* --- Violet over yellow ---------------------------------------------------- */
-  var mix = $('#mix'), mixArt = $('.fx-mix-art'), mixHeld = false;
-  if (mix) {
-    var setMix = function () { mixArt.style.setProperty('--mix', mix.value / 100); };
-    mix.addEventListener('input', function () { mixHeld = true; setMix(); });
-    setMix();
-  }
-
-  /* --- Everything tied to scroll position, in one pass --------------------- */
-  var bloom = $('.fx-bloom'), site = $('.clair-site'), tones = $$('[data-tone]', site).filter(function (e) { return e !== site; });
+  /* --- Everything tied to scroll position, in one pass ---------------------- */
+  var header = $('.site-header'), lastY = scrollY, lathers = $$('.lather'), pack = $('[data-pack]'), dock = $('.dock'), ask = $('.ask');
   function onScroll() {
     var y = scrollY, vh = innerHeight;
     if (header && Math.abs(y - lastY) > 6) {
-      header.classList.toggle('is-away', y > lastY && y > 260 && !$('.main-nav-open'));
-      lastY = y;
+      header.classList.toggle('is-away', y > lastY && y > 260 && !$('.main-nav-open')); lastY = y;
     }
-    if (tones.length) {
-      var tone = tones[0].dataset.tone;
-      tones.forEach(function (s) { if (s.getBoundingClientRect().top < vh * .6) tone = s.dataset.tone; });
-      site.dataset.tone = tone;
-    }
+    if (dock) dock.hidden = $('.wall').getBoundingClientRect().top > vh * .4 || ask.getBoundingClientRect().top < vh * .75;
     if (still) return;
-    if (bloom) bloom.style.setProperty('--p', clamp((vh * .78 - bloom.getBoundingClientRect().top) / (vh * .7)).toFixed(3));
-    if (words.length) {
-      var b = statement.getBoundingClientRect();
-      var n = clamp((vh * .82 - b.top) / (b.height + vh * .3)) * words.length;
-      words.forEach(function (w, i) { w.classList.toggle('on', i < n); });
-    }
-    if (pin) {
-      var s = stage.getBoundingClientRect();
-      var f = clamp(-s.top / (s.height - vh)) * panels.length;
-      var i = Math.min(panels.length - 1, Math.floor(f));
-      showPanel(i);
-      panels[i].style.setProperty('--drift', ((f - i) * 2 - 1).toFixed(3));
-    }
-    if (mix && !mixHeld) {
-      var m = mixArt.getBoundingClientRect();
-      mix.value = clamp((vh * .8 - m.top) / (vh * .75)) * 88; setMix();
-    }
+    lathers.forEach(function (l, i) { l.style.setProperty('--slide', ((i % 2 ? -1 : 1) * y * .12).toFixed(1)); });
+    if (pack) { var b = pack.getBoundingClientRect(); pack.style.setProperty('--p', clamp((vh * .15 - b.top) / (b.height - vh * 1.15)).toFixed(3)); }
   }
-  var queued = false;
-  var queue = function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; onScroll(); }); } };
-  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue);
-  onScroll();
-
-  /* --- Ticker: drifts, and leans into the scroll ---------------------------- */
-  var track = $('.fx-ticker-track');
-  if (track && !still) {
-    var items = $$('li', track);
-    for (var k = 0; k < 2; k++) items.forEach(function (li) {
-      var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); $('a', c).tabIndex = -1; track.append(c);
-    });
-    var x = 0, push = 0, ty = scrollY, prev = 0, seen = false, hold = false;
-    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen) { prev = 0; ty = scrollY; requestAnimationFrame(tick); } }).observe(track.parentNode);
-    track.addEventListener('pointerenter', function () { hold = true; });
-    track.addEventListener('pointerleave', function () { hold = false; });
-    track.addEventListener('focusin', function () { hold = true; x = 0; });
-    track.addEventListener('focusout', function () { hold = false; });
-    var tick = function (ts) {
-      if (!seen) return;
-      var dt = prev ? Math.min(.05, (ts - prev) / 1000) : 0; prev = ts;
-      push += ((scrollY - ty) * 9 - push) * .08; ty = scrollY;
-      var w = track.scrollWidth / 3;
-      x -= (hold ? 0 : 60 + push) * dt;
-      x = ((x % w) - w) % w;
-      track.style.transform = 'translate3d(' + x + 'px,0,0)';
-      requestAnimationFrame(tick);
-    };
-  }
-
-  /* --- Category rail: native scroller, plus buttons and mouse drag ----------- */
-  var rail = $('.fx-rail');
-  if (rail) {
-    var rn = $('.fx-rail-nav'), rb = $$('button', rn); rn.hidden = false;
-    var stepBy = function (d) { rail.scrollBy({ left: d * Math.min(rail.clientWidth * .7, 720), behavior: still ? 'auto' : 'smooth' }); };
-    rb[0].addEventListener('click', function () { stepBy(-1); }); rb[1].addEventListener('click', function () { stepBy(1); });
-    var ends = function () { rb[0].disabled = rail.scrollLeft < 8; rb[1].disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8; };
-    rail.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
-    var from = null, start = 0;
-    rail.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && !e.button) { from = e.clientX; start = rail.scrollLeft; } });
-    addEventListener('pointermove', function (e) {
-      if (from === null) return;
-      if (Math.abs(e.clientX - from) > 6) rail.classList.add('is-drag');
-      if (rail.classList.contains('is-drag')) rail.scrollLeft = start - (e.clientX - from);
-    });
-    addEventListener('pointerup', function () { from = null; setTimeout(function () { rail.classList.remove('is-drag'); }); });
-    rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  }
+  var queued = false, queue = function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; onScroll(); }); } };
+  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); onScroll();
 })();
