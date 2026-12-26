@@ -618,12 +618,12 @@
     var img = function (s, c) { return '<img class="' + (c || '') + '" src="' + ASSET + s + '.webp" alt="" draggable="false">'; };
     var ASSET = $('img', cab).getAttribute('src').replace(/[^\/]*$/, '');
     var P = {
-      mint: { tint: '#a9efc4', paste: '#e2fff0', b: ['#2fae86', '#bff3dc'], pump: 'mint', steps: ['cap', 'pump', 'brush', 'done'] },
-      peach: { tint: '#ffb9c6', paste: '#ffe3e6', b: ['#ff7d92', '#ffd3d9'], pump: 'peach', steps: ['cap', 'pump', 'brush', 'done'] },
-      serum: { tint: '#c3a8ff', paste: '#8a55e0', b: ['#6a2fd6', '#d9c8ff'], pump: 'serum', steps: ['cap', 'pump', 'brush', 'done'] },
-      sonic: { tint: '#a5dcff', paste: '#e2fff0', b: ['#f7fbff', '#4aa8ee'], pump: 'mint', steps: ['power', 'pump', 'brush', 'done'] },
-      strips: { tint: '#cfc4ff', paste: '#fff', b: ['#1c1686', '#fff'], steps: ['tear', 'peel', 'stick', 'done'] },
-      flosser: { tint: '#ffe06b', paste: '#c9f1ff', b: ['#333', '#999'], steps: ['fill', 'aim', 'jet', 'done'] }
+      mint: { tint: '#9adbbd', paste: '#e2fff0', pump: 'mint', steps: ['cap', 'pump', 'brush', 'done'] },
+      peach: { tint: '#f2aeb1', paste: '#ffe3e6', pump: 'peach', steps: ['cap', 'pump', 'brush', 'done'] },
+      serum: { tint: '#b8a0ea', paste: '#8a55e0', pump: 'serum', steps: ['cap', 'pump', 'brush', 'done'] },
+      sonic: { tint: '#9ccbe8', paste: '#e2fff0', pump: 'mint', brush: 'sonic', steps: ['power', 'pump', 'brush', 'done'] },
+      strips: { tint: '#bfb4ea', paste: '#fff', steps: ['tear', 'peel', 'stick', 'done'] },
+      flosser: { tint: '#e8c55a', paste: '#c9f1ff', steps: ['fill', 'aim', 'jet', 'done'] }
     };
     var SAY = {
       cap: ['Pop the cap.', 'Tap it, or flick it up.'],
@@ -641,8 +641,8 @@
     // Every product signs off its own way.
     var BYE = {
       mint: ['Mint to&nbsp;be.', 'Go on, say hi to someone.'], peach: ['Just peachy.', 'Mwah.'],
-      serum: ['Dance floor ready.', 'Purple looks good on you.'], sonic: ['All the buzz.', 'Two minutes, well spent.'],
-      flosser: ['Make a splash.', 'The duck approves.'], strips: ['Say cheese.', 'One set down, six to go.']
+      serum: ['Night out ready.', 'Purple looks good on you.'], sonic: ['All the buzz.', 'Two minutes, well spent.'],
+      flosser: ['Make a splash.', 'Fresh out of the rain.'], strips: ['Say cheese.', 'One set down, six to go.']
     };
     // Shopify, Singapore store. v = variant id, c = price shown.
     var CART = 'https://nzsi14-wf.myshopify.com/cart/', SHOP = {
@@ -657,6 +657,8 @@
     // The phone buzzes along with the two products that buzz. Android browsers do
     // this; iPhones have no vibration for web pages, so there it is simply silent.
     var buzz = function (p) { if (!still && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
+    var FOAM = new Image(); FOAM.src = ASSET.replace(/official\/$/, 'art/') + 'foam.webp';
+    ['smile', 'pout', 'night'].forEach(function (n) { new Image().src = ASSET + 'face-' + n + '.webp'; });
     var cur = 'mint', at = 0, slides = [], track, pips;
 
     /* Doors: tap, press Enter, or pull either one. */
@@ -690,7 +692,7 @@
     function build(id) {
       cur = id; at = 0; var p = P[id];
       root.style.setProperty('--tint', p.tint); root.style.setProperty('--paste', p.paste);
-      root.style.setProperty('--b1', p.b[0]); root.style.setProperty('--b2', p.b[1]);
+      
       host.innerHTML = '<div class="track">' + p.steps.map(function (s) {
         var t = s === 'done' ? BYE[id] : SAY[s], extra = '';
         if (s === 'pump' && id === 'sonic') t = [t[0], 'It needs something minty. Press twice.'];
@@ -733,14 +735,14 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         c.addEventListener('click', pop);
       },
       pump: function (a, s, p) {
-        a.innerHTML = '<div class="side"><span class="blob">' + use('paste', '0 0 220 130') + '</span>' + use('brush-side', '0 0 900 190') + '</div><i class="drop"></i>' + bottle(p, isSerum(p) ? 128 : 150, 9);
+        a.innerHTML = '<div class="side"><span class="blob">' + img('paste-' + p.pump) + '</span>' + img('brush-' + (p.brush || p.pump)) + '</div><i class="drop"></i>' + bottle(p, isSerum(p) ? 128 : 150, 9);
         var b = $('.bottle', a), side = $('.side', a), blob = $('.blob', a), drop = $('.drop', a), n = 0, busy = false;
         $('.capimg', b).remove();
         var serum = p.pump === 'serum', nx = serum ? .17 : .115, ny = serum ? .20 : .066;
         var lay = function () {
           var W = a.clientWidth, H = a.clientHeight, bh = H * (serum ? 1.28 : 1.5), bw = bh * (serum ? 444 / 1425 : 321 / 1545);
           var left = W * (W < 560 ? .62 : .66), x = left - bw / 2 + bw * nx - 10, y = H * .09 + bh * ny, w = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches ? W * 1.05 : Math.min(W * .64, 600);
-          b.style.left = left + 'px'; side.style.cssText = 'width:' + w + 'px;height:' + w * 190 / 900 + 'px;left:' + (x - w * .828) + 'px;top:' + (y + H * .2) + 'px';
+          b.style.left = left + 'px'; side.style.cssText = 'width:' + w + 'px;height:' + w * 200 / 966 + 'px;left:' + (x - w * .845) + 'px;top:' + (y + H * .2) + 'px';
           drop.style.left = x + 'px'; drop.style.top = y + 'px'; drop.style.setProperty('--fall', H * .2 + w * .02 + 'px');
         };
         lay(); new ResizeObserver(lay).observe(a);
@@ -768,7 +770,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } });
       },
       aim: function (a, s) {
-        a.innerHTML = '<div class="mirror"><div class="mouth">' + use('mouth', '0 0 1000 620') + '</div></div><div class="device" style="--ar:408/1500;height:74%;left:84%;top:88%;--tilt:-14deg;z-index:3">' + img('float-flosser') + '<button type="button" class="dot" style="left:23%;top:36.6%;width:190%;height:70%;margin:-35% -95%" aria-label="Move the nozzle to the mouth"></button></div>';
+        a.innerHTML = mirror('') + '<div class="device" style="--ar:408/1500;height:74%;left:84%;top:88%;--tilt:-14deg;z-index:3">' + img('float-flosser') + '<button type="button" class="dot" style="left:23%;top:36.6%;width:190%;height:70%;margin:-35% -95%" aria-label="Move the nozzle to the mouth"></button></div>';
         var d = $('.device', a), b = $('.dot', a), p = $('.slide-text p', s), n = 0; b.style.setProperty('--dotc', 'transparent');
         b.addEventListener('click', function () {
           if (!n++) { d.style.left = '62%'; d.style.top = '86%'; p.textContent = 'Good. Now press the power button.'; b.style.cssText = 'left:23%;top:36.6%;--dotc:#fff'; b.setAttribute('aria-label', 'Turn the flosser on'); }
@@ -789,7 +791,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         var n = 0; $$('button', a).forEach(function (b) { b.addEventListener('click', function () { if (b.classList.contains('off')) return; b.classList.add('off'); n++; $('.slide-text p', s).textContent = n > 1 ? 'Sticky fingers.' : 'And the other one.'; if (n > 1) next(s, 900); }); });
       },
       stick: function (a, s) {
-        a.innerHTML = mirror('<div class="mouth">' + MOUTH + worn('') + '</div>') + '<button type="button" class="loose" aria-label="Stick the straight strip on the top teeth">' + img('strip-top') + '</button><button type="button" class="loose" aria-label="Stick the shaped strip on the bottom teeth">' + img('strip-low') + '</button>';
+        a.innerHTML = mirror('<div class="mouth">' + worn('') + '</div>') + '<button type="button" class="loose" aria-label="Stick the straight strip on the top teeth">' + img('strip-top') + '</button><button type="button" class="loose" aria-label="Stick the shaped strip on the bottom teeth">' + img('strip-low') + '</button>';
         var w = $$('.worn path', a), n = 0, zone = $('.mirror', a);
         $$('.loose', a).forEach(function (b, i) {
           var g = null, moved = false, on = function () { if (b.classList.contains('stuck')) return; b.classList.add('stuck'); w[i].classList.add('on'); n++; $('.slide-text p', s).textContent = n > 1 ? 'Smooth them down. Perfect.' : 'One more to go.'; if (n > 1) next(s, 1300); };
@@ -807,40 +809,34 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       }
     };
 
-    var MOUTH = use('mouth', '0 0 1000 620');
-    var GRIN = '<div class="mouth grin">' + MOUTH + '</div>';
-    function mirror(x, c) { return '<div class="mirror ' + (c || '') + '">' + x + '</div>'; }
-    function worn(c) { return '<svg class="worn" viewBox="0 0 1000 620" aria-hidden="true"><g clip-path="url(#mouth-in)" fill="#2a22a6" stroke="#4b43cf" stroke-width="3"><path class="' + c + '" d="M212 212Q500 186 788 212L796 288Q500 342 204 288Z"/><path class="' + c + '" d="M262 330q18 6 26 24 40-10 60 6 152 26 304 0 20-16 60-6 8-18 26-24l-34 74Q500 470 296 404Z"/></g></svg>'; }
-    function fly(id, vb, a, l) { return l.map(function (k) { return '<span class="fly" style="--a:' + a + ';--x:' + k[0] + '%;--y:' + k[1] + '%;--z:' + k[2] + '%;--w:' + k[3] + 's;--tx:' + (k[4] || 0) + '%;--ty:' + (k[5] || 0) + '%;--d:' + (k[6] || 3) + 's">' + use(id, vb) + '</span>'; }).join(''); }
+    function face(n, c) { return '<img class="face ' + (c || '') + '" src="' + ASSET + 'face-' + n + '.webp" alt="" draggable="false">'; }
+    function mirror(x, f) { return '<div class="mirror">' + (f || face('smile')) + x + '</div>'; }
+    function worn(c) { return '<svg class="worn" viewBox="0 0 1000 620" aria-hidden="true"><g clip-path="url(#mouth-in)" fill="url(#film)" stroke="#6f66e6" stroke-width="2"><path class="' + c + '" d="M212 212Q500 186 788 212L796 288Q500 342 204 288Z"/><path class="' + c + '" d="M262 330q18 6 26 24 40-10 60 6 152 26 304 0 20-16 60-6 8-18 26-24l-34 74Q500 470 296 404Z"/></g></svg>'; }
     var END = {
-      // A breath of mint: wind and leaves out of the grin.
+      // Warm breath on the glass, and a finger to write in it.
       mint: function (a) {
-        a.innerHTML = mirror(GRIN + '<svg class="gust" viewBox="0 0 1000 704" aria-hidden="true"><path d="M430 350c180-60 330-40 420-110s0-150-60-90 60 120 190 60"/><path d="M470 390c200 10 330 60 520-10"/><path d="M440 430c170 60 280 60 380 120s20 140-40 90 40-110 200-70"/></svg>') +
-          fly('leaf', '0 0 120 70', 'blow', [[44, 46, 13, 0, 340, -420], [46, 50, 10, .5, 480, 60], [42, 52, 12, 1, 260, 480], [46, 48, 9, 1.5, 540, -260], [44, 50, 11, 2, -330, -420], [44, 50, 9, 2.4, -420, 260]]);
+        a.innerHTML = mirror('<div class="glass"><svg class="fog" viewBox="0 0 1420 1000" aria-hidden="true"><defs><radialGradient id="breath"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#f1f8f6" stop-opacity=".84"/><stop offset="1" stop-color="#f1f8f6" stop-opacity="0"/></radialGradient><mask id="finger"><path fill="#fff" d="M0 0h1420v1000H0z"/><g fill="none" stroke="#000" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"><path class="write" style="--w:1.9s" pathLength="1" d="M560 300c-6 150-10 280-14 420"/><path class="write" style="--w:2.5s" pathLength="1" d="M550 610c40-90 150-110 160-10 4 40 0 80-2 126"/><path class="write" style="--w:3.1s" pathLength="1" d="M860 520c-4 70-6 130-6 202"/><path class="write" style="--w:3.6s" pathLength="1" d="M866 392l2 8"/></g></mask></defs><ellipse mask="url(#finger)" cx="710" cy="520" rx="690" ry="470" fill="url(#breath)"/></svg></div>', face('smile', 'settle')) +
+          [[2, 70, 21, .3, -24], [80, 4, 17, .9, 38], [84, 78, 14, 1.5, 160]].map(function (k) { return '<img class="leaf" src="' + ASSET + 'mint-leaf.webp" alt="" style="--x:' + k[0] + '%;--y:' + k[1] + '%;--z:' + k[2] + '%;--w:' + k[3] + 's;--q:' + k[4] + 'deg">'; }).join('');
       },
-      // A kiss, with peaches and hearts.
-      peach: function (a) {
-        a.innerHTML = mirror('<div class="mouth swap-a">' + MOUTH + '</div><div class="mouth swap-b">' + use('kiss', '0 0 400 330') + '</div>') +
-          '<span style="color:#ff4f7e;fill:currentColor">' + fly('heart', '0 0 100 90', 'rise', [[47, 40, 9, 1.4], [62, 46, 6, 1.9], [32, 44, 7, 2.3], [54, 38, 5, 2.8], [40, 40, 8, 3.2]]) + '</span>' +
-          fly('peach', '0 0 120 120', 'tumble', [[3, 0, 11, 1.2, 0, 900, 3.4], [84, 0, 13, 1.8, 0, 760, 3.8], [16, 0, 8, 2.6, 0, 1200, 3.1], [92, 0, 8, 3, 0, 1200, 3.3]]);
-      },
-      // Lights down, disco ball on.
+      // Leans in, leaves a mark.
+      peach: function (a) { a.innerHTML = mirror('<img class="print" src="' + ASSET + 'kiss-mark.webp" alt="">', '<div class="zoomer">' + face('smile') + face('pout', 'pout') + '</div>'); },
+      // Somebody hits the lights.
       serum: function (a) {
-        a.innerHTML = mirror('<div class="end-in"><i class="spots"></i><i class="beam" style="--c:#ff7ad9;--w:0s"></i><i class="beam" style="--c:#7ad9ff;--w:-.9s"></i><i class="beam" style="--c:#ffe06b;--w:-1.8s"></i></div><span class="ball">' + use('disco', '0 0 200 260') + '</span><div class="mouth">' + MOUTH + '</div>', 'club');
+        a.innerHTML = mirror('<div class="glass"><i class="beam" style="--c:#ff4fc4;--w:0s"></i><i class="beam" style="--c:#4fd0ff;--w:-1.6s"></i>' + [[12, 18, 9, 0], [78, 12, 13, .7], [88, 58, 8, 1.3], [6, 62, 12, 1.9], [30, 82, 7, .4]].map(function (k, i) { return '<i class="bokeh" style="--x:' + k[0] + '%;--y:' + k[1] + '%;--z:' + k[2] + '%;--w:' + k[3] + 's;--c:' + (i % 2 ? '#5fd6ff99' : '#ff7ad199') + '"></i>'; }).join('') + '</div>', face('smile') + face('night', 'night'));
       },
-      // Sound waves off a brush that will not sit still.
+      // A trace of the buzz, running right across the glass.
       sonic: function (a) {
         buzz([220, 90, 220, 90, 420, 140, 220, 90, 220, 90, 420]);
-        a.innerHTML = '<i class="wave" style="--w:0s"></i><i class="wave" style="--w:.6s"></i><i class="wave" style="--w:1.2s"></i>' + mirror('<div class="end-in"><span class="eq">' + [.3, .8, .5, 1, .6, .9, .4, 1, .7, .5, .9, .3].map(function (v, k) { return '<i style="--v:' + v + ';--k:' + k + '"></i>'; }).join('') + '</span></div><div class="mouth" style="top:43%"><div class="hum">' + MOUTH + '</div></div>');
+        var d = 'M0 50'; for (var i = 1; i <= 360; i++) { var u = i % 120 / 120; d += 'L' + i * 10 + ' ' + (50 + Math.sin(u * 6.2832 * 13) * 40 * Math.pow(Math.abs(Math.sin(u * 6.2832 * 1.5)), 1.4) * (.55 + .45 * Math.sin(u * 6.2832 * 4))).toFixed(1); }
+        a.innerHTML = '<i class="wave" style="--w:0s"></i><i class="wave" style="--w:.8s"></i><i class="wave" style="--w:1.6s"></i>' + mirror('<div class="glass"><span class="scope"><svg viewBox="0 0 3600 100" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#1c0f1e" stroke-opacity=".45" stroke-width="7" vector-effect="non-scaling-stroke" d="' + d + '"/><path fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" d="' + d + '"/></svg></span></div>', face('smile') + face('smile', 'ghost') + face('smile', 'ghost'));
       },
-      // The mirror fills up and somebody floats in.
+      // A sheet of water down the glass, then the drops it leaves.
       flosser: function (a) {
-        var w = function (c, o) { return '<span class="tide ' + o + '"><svg viewBox="0 0 1600 500" preserveAspectRatio="none" aria-hidden="true"><path fill="' + c + '" d="M0 40q100-60 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0V500H0Z"/></svg></span>'; };
-        a.innerHTML = mirror('<div class="mouth grin" style="top:46%">' + MOUTH + '</div><div class="end-in">' + w('#4fc3f7', 'b') + '<span class="duck">' + use('duck', '0 0 200 170') + '</span>' + w('#2aa7f0', '') + '</div>');
+        a.innerHTML = mirror('<div class="glass"><i class="wet"></i>' + [[18, 2.6, 1.6], [34, 1.8, 3.1], [57, 2.9, 2.2], [71, 2, 4], [84, 2.4, 2.9]].map(function (k) { return '<i class="run" style="--x:' + k[0] + '%;--z:' + k[1] + '%;--w:' + k[2] + 's"></i>'; }).join('') + '<i class="sheet-w"></i></div>');
       },
       // Half an hour in two seconds, strips off, picture taken.
       strips: function (a, s) {
-        a.innerHTML = mirror('<div class="mouth">' + MOUTH + worn('on') + '</div><i class="flash"></i>') + '<span class="clock"><b>30:00</b></span><span class="snap"><div>' + MOUTH + '</div><b>#clairoral</b></span>';
+        a.innerHTML = mirror('<div class="mouth">' + worn('on') + '</div><i class="flash"></i>') + '<span class="clock"><b>30:00</b></span><span class="snap"><div>' + face('smile') + '</div><b>#clairoral</b></span>';
         var c = $('.clock', a), b = $('b', c), t0 = performance.now(), p = $('.slide-text p', s), last = p.textContent; p.textContent = 'Thirty minutes. We’ll skip ahead.';
         (function run(ts) {
           if (!c.isConnected) return; var k = Math.min(1, Math.max(0, ts - t0 - 500) / (still ? 1 : 2200)), left = Math.round((1 - k) * 1800);
@@ -869,32 +865,40 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
     /* Brushing: wherever the brush rubs, foam stays. Ten spots along each row,
        and every spot wants a few passes. The jet sprays water the same way. */
     function scrub(a, s, p, jet) {
-      a.innerHTML = '<div class="mirror"><div class="mouth">' + use('mouth', '0 0 1000 620') + '<div class="scrub"><canvas></canvas></div></div></div>';
+      a.innerHTML = mirror('<div class="mouth"><div class="scrub"><canvas></canvas></div></div>');
       var z = $('.scrub', a), c = $('canvas', z), g = c.getContext('2d'), tool = document.createElement('div'), meter = $('.meter', s), W, H, D = Math.min(2, devicePixelRatio || 1);
       tool.className = 'tool ' + (jet ? 'jet' : 'brush') + (cur === 'sonic' || jet ? ' buzz' : '');
-      tool.innerHTML = jet ? img('float-flosser') : use('brush-tool', '0 0 160 640'); if (jet) tool.style.height = '120%'; z.append(tool);
-      var bed = document.createElement('canvas'), top = document.createElement('canvas'), bg = bed.getContext('2d'), tg = top.getContext('2d'), made = 0, foam = [], drops = [], spots = [], x = 0, y = 0, lx = null, ly, live = true, going = false, hums = jet || cur === 'sonic', hum = 0, total;
+      tool.innerHTML = jet ? img('float-flosser') : img('tool-' + (p.brush || p.pump)); if (jet) tool.style.height = '120%'; z.append(tool);
+      var bed = document.createElement('canvas'), top = document.createElement('canvas'), film = document.createElement('canvas'), fg = film.getContext('2d'), bg = bed.getContext('2d'), tg = top.getContext('2d'), made = 0, skin = null, foam = [], drops = [], spots = [], x = 0, y = 0, lx = null, ly, live = true, going = false, hums = jet || cur === 'sonic', hum = 0, total;
       for (var r = 0; r < 2; r++) for (var i = 0; i < 9; i++) { var u = (i - 4) / 4; spots.push({ x: .5 + u * .29, y: (r ? .60 : .42) - u * u * .055, n: 0 }); }
       total = spots.length * 5;
-      var fit = function () { W = z.clientWidth; H = z.clientHeight; [[c, g], [bed, bg], [top, tg]].forEach(function (k) { k[0].width = W * D; k[0].height = H * D; k[1].setTransform(D, 0, 0, D, 0, 0); }); if (lx === null) place(W * .8, H * .86); paint(0); };
-      var place = function (nx, ny) { x = nx; y = ny; tool.style.transform = jet ? 'translate(' + (x - H * .06) + 'px,' + y + 'px) rotate(-10deg)' : 'translate(' + x + 'px,' + y + 'px) rotate(-38deg) translate(-50%,-17%)'; };
-      // Foam is a soft white bed with bubbles sitting on it. A bubble is drawn live
-      // while it swells, then stamped down, so a mouthful costs no more than a few.
-      var dot = function (g, q, k) {
-        var R = q.r * k, h = g.createRadialGradient(q.x - R * .3, q.y - R * .35, R * .1, q.x, q.y, R);
-        if (q.bed) { h.addColorStop(0, '#fff'); h.addColorStop(.75, '#fffffff2'); h.addColorStop(1, '#ffffff00'); }
-        else { h.addColorStop(0, '#fff'); h.addColorStop(.55, '#ffffffb3'); h.addColorStop(.86, q.t ? p.paste : '#f1f6ff'); h.addColorStop(1, 'rgba(70,50,130,.16)'); }
-        g.fillStyle = h; g.beginPath(); g.arc(q.x, q.y, R, 0, 7); g.fill();
-      };
+      var fit = function () { W = z.clientWidth; H = z.clientHeight; [[c, g], [bed, bg], [top, tg], [film, fg]].forEach(function (k) { k[0].width = W * D; k[0].height = H * D; k[1].setTransform(D, 0, 0, D, 0, 0); }); if (lx === null) place(W * .8, H * .86); paint(0); };
+      var place = function (nx, ny) { x = nx; y = ny; tool.style.transform = jet ? 'translate(' + (x - H * .06) + 'px,' + y + 'px) rotate(-10deg)' : 'translate(' + x + 'px,' + y + 'px) rotate(-38deg) translate(-50%,-15%)'; };
+      // Foam is one body with a surface: soft dabs build its shape, lather fills it,
+      // and each dab leaves a little light above and shade below. Dabs are drawn
+      // live while they swell, then stamped down, so a mouthful stays cheap.
+      var dab = function (g, x, y, r, c0, c1) { var h = g.createRadialGradient(x, y, r * .1, x, y, r); h.addColorStop(0, c0); h.addColorStop(g === tg || c0 !== '#fff' ? .2 : .9, c0); h.addColorStop(1, c1); g.fillStyle = h; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+      var dot = function (g, q, k) { var r = q.r * k; dab(g, q.x, q.y, r, '#fff', '#fff0'); };
+      var relief = function (g, q, k) { var r = q.r * k; if (!q.bed) return; dab(g, q.x + r * .1, q.y + r * .55, r * .8, 'rgba(96,116,140,.11)', 'rgba(96,116,140,0)'); dab(g, q.x - r * .18, q.y - r * .3, r * .62, 'rgba(255,255,255,.42)', 'rgba(255,255,255,0)'); };
       var paint = function () {
         if (!W || !H) { going = false; return; }
         g.clearRect(0, 0, W, H); var now = performance.now(), more = false;
-        foam = foam.filter(function (q) { if (now - q.at < 260) return more = true; dot(q.bed ? bg : tg, q, 1); return false; });
-        var grow = function (q) { var k = 1 - Math.pow(1 - Math.max(0, now - q.at) / 260, 3); dot(g, q, Math.max(.05, k)); };
-        g.drawImage(bed, 0, 0, W, H); foam.forEach(function (q) { if (q.bed) grow(q); });
-        g.drawImage(top, 0, 0, W, H); foam.forEach(function (q) { if (!q.bed) grow(q); });
+        foam = foam.filter(function (q) { if (now - q.at < 260) return more = true; dot(bg, q, 1); relief(tg, q, 1); return false; });
+        var size = function (q) { return Math.max(.05, 1 - Math.pow(1 - Math.max(0, now - q.at) / 260, 3)); };
+        if (made && FOAM.complete && FOAM.naturalWidth) {
+          g.drawImage(bed, 0, 0, W, H); foam.forEach(function (q) { dot(g, q, size(q)); });
+          g.globalCompositeOperation = 'source-atop'; g.drawImage(top, 0, 0, W, H); foam.forEach(function (q) { relief(g, q, size(q)); });
+          // 'multiply' alone would also paint outside the foam, so the lather is cut to its shape first.
+          fg.globalCompositeOperation = 'copy'; fg.drawImage(c, 0, 0, W, H); fg.globalCompositeOperation = 'source-in';
+          skin = skin || fg.createPattern(FOAM, 'repeat'); skin.setTransform(new DOMMatrix().scale(Math.max(260, W * .6) / 512)); fg.fillStyle = skin; fg.fillRect(0, 0, W, H);
+          g.globalCompositeOperation = 'multiply'; g.drawImage(film, 0, 0, W, H); g.globalCompositeOperation = 'source-atop';
+          g.globalAlpha = .1; g.fillStyle = p.paste; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+        }
         drops = drops.filter(function (q) { q.x += q.vx; q.y += q.vy; q.vy += .35; return q.y < H + 20 && --q.life; });
-        drops.forEach(function (q) { g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); });
+        g.lineCap = 'round'; drops.forEach(function (q) {
+          if (q.m) return dab(g, q.x, q.y, q.m * (1.6 - q.life / 16), 'rgba(255,255,255,' + q.life / 130 + ')', 'rgba(255,255,255,0)');
+          g.strokeStyle = q.c; g.lineWidth = q.r; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - q.vx * 2.6, q.y - q.vy * 2.6); g.stroke();
+        });
         going = more || drops.length > 0; if (going) requestAnimationFrame(paint);
       };
       var kick = function () { if (!going) { going = true; requestAnimationFrame(paint); } };
@@ -907,9 +911,9 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         if (hums && d > 1 && performance.now() - hum > 110) { hum = performance.now(); buzz(170); }
         if (d < W * .022) return; lx = nx; ly = ny;
         var on = Math.abs(nx / W - .5) < .42 && Math.abs(ny / H - .5) < .32, rad = W * (jet ? .08 : .085), k;
-        if (on) for (k = 0; k < (jet ? 5 : 8); k++) {
-          if (jet) drops.push({ x: nx, y: ny, vx: (Math.random() - .5) * 7, vy: -Math.random() * 5, r: 2 + Math.random() * W * .008, life: 60, c: k % 2 ? '#7fdcffcc' : '#ffffffe6' });
-else if (made < 1500) { made++; var lay = k < 3; foam.push({ bed: lay, x: nx + (Math.random() - .5) * W * .17, y: ny + (Math.random() - .5) * W * .13, r: W * (lay ? .026 + Math.random() * .026 : .005 + Math.pow(Math.random(), 2.4) * .021), t: Math.random() < .5, at: performance.now() }); }
+        if (on) for (k = 0; k < (jet ? 14 : 6); k++) {
+          if (jet) drops.push({ x: nx, y: ny, vx: (Math.random() - .5) * 13, vy: -1 - Math.random() * 8, r: .5 + Math.random() * Math.random() * W * .004, life: k ? 45 : 16, c: k % 3 ? '#ffffff8c' : '#d3efff80', m: k ? 0 : W * .035 });
+          else if (made < 900) { made++; var lay = k < 3; foam.push({ bed: lay, x: nx + (Math.random() - .5) * W * .17, y: ny + (Math.random() - .5) * W * .125, r: W * (lay ? .036 + Math.random() * .026 : .006 + Math.random() * .016), at: performance.now() }); }
         }
         kick();
         spots.forEach(function (q) { if (q.n < 5 && Math.hypot(q.x * W - nx, q.y * H - ny) < rad) q.n++; });
