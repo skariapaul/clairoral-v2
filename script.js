@@ -717,7 +717,7 @@
         var serum = p.pump === 'serum', nx = serum ? .17 : .115, ny = serum ? .20 : .066;
         var lay = function () {
           var W = a.clientWidth, H = a.clientHeight, bh = H * (serum ? 1.28 : 1.5), bw = bh * (serum ? 444 / 1425 : 321 / 1545);
-          var left = W * (W < 560 ? .62 : .66), x = left - bw / 2 + bw * nx - 10, y = H * .09 + bh * ny, w = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches ? W * 1.05 : Math.min(W * .8, 620);
+          var left = W * (W < 560 ? .62 : .66), x = left - bw / 2 + bw * nx - 10, y = H * .09 + bh * ny, w = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches ? W * 1.05 : Math.min(W * .64, 600);
           b.style.left = left + 'px'; side.style.cssText = 'width:' + w + 'px;height:' + w * 190 / 900 + 'px;left:' + (x - w * .828) + 'px;top:' + (y + H * .2) + 'px';
           drop.style.left = x + 'px'; drop.style.top = y + 'px'; drop.style.setProperty('--fall', H * .2 + w * .02 + 'px');
         };

@@ -1602,7 +1602,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 
 /* --- The bathroom cabinet ---------------------------------------------------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.art-defs { position: absolute; }
+.art-defs { position: absolute; } .art-defs symbol { overflow: visible; }
 .home .site-header { margin-bottom: -84px; }
 .bath { --ch: max(270px, min(100svh - 268px, 43vw, 620px)); --cw: calc(var(--ch) * 2.12); --u: calc(var(--ch) * .00362); position: relative; min-height: max(100svh, 560px); padding: 100px 0 clamp(70px, 9vw, 130px); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center;
   background: linear-gradient(#ffffff73 0 3px, #0000 3px) 50% 0 / 100% 104px, linear-gradient(90deg, #ffffff73 0 3px, #0000 3px) 50% 0 / 104px 100%, linear-gradient(135deg, #ffffff4d, #0000 45%) 50% 0 / 104px 104px, #ffa3bd; }
