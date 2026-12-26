@@ -1608,12 +1608,12 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
   background: radial-gradient(60% 55% at 50% 42%, #fff3ee8c, #0000 75%), radial-gradient(120% 100% at 50% 40%, #0000 55%, #4a122e8c), url("art/tile.webp") 50% 0 / 212px; }
 .bath-title { font-size: clamp(30px, 3.7vw, 58px); margin-bottom: clamp(16px, 2.4svh, 30px); }
 .cabinet { position: relative; width: var(--cw); height: var(--ch); padding: 14px; border-radius: 26px; background: #fff; box-shadow: 0 46px 60px -30px #8c1a4699, 0 0 0 1px #220a4d12; perspective: 1900px; perspective-origin: 50% 42%; }
-.cabinet-in { height: 100%; border-radius: 15px; overflow: hidden; background: linear-gradient(90deg, #1c0f1e80, #0000 9% 91%, #1c0f1e80), linear-gradient(#1c0f1e8c, #0000 13%), radial-gradient(75% 70% at 50% 0, #fff6e6, #0000), linear-gradient(#e9ddd8, #b8a6ab); box-shadow: inset 0 0 0 2px #7d6a744d; }
+.cabinet-in { height: 100%; border-radius: 15px; overflow: hidden; background: linear-gradient(#220a4d40, #0000 16%), linear-gradient(90deg, #220a4d33, #0000 7% 93%, #220a4d33), linear-gradient(#fff6d8 0, #ffe9f0 55%, #f4dcff); }
 .picks { list-style: none; margin: 0; padding: 0 3%; height: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr 1.95fr 1fr 1fr; }
 .picks li { display: flex; min-width: 0; }
 .pick { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; -webkit-tap-highlight-color: transparent; }
-.pick::after { content: ""; position: absolute; z-index: 0; left: -40%; right: -40%; bottom: 0; height: 52px; background: linear-gradient(#f4fbfb 0 2px, #a9c3c6 2px 8px, #5b4a55 8px 9px, #d8cacd 9px, #b9a8ae); box-shadow: 0 -14px 18px -10px #1c0f1e59; }
-.pick-art { position: relative; z-index: 1; display: block; height: calc(var(--mm) * var(--u)); margin-bottom: 46px; transform-origin: 50% 100%; transition: transform .5s var(--ease); filter: drop-shadow(-5px 5px 5px #1c0f1e80); }
+.pick::after { content: ""; position: absolute; z-index: 0; left: -40%; right: -40%; bottom: 0; height: 52px; background: linear-gradient(#fff 0 7px, #f2e6fb 7px); box-shadow: 0 -10px 16px -8px #220a4d26; }
+.pick-art { position: relative; z-index: 1; display: block; height: calc(var(--mm) * var(--u)); margin-bottom: 46px; transform-origin: 50% 100%; transition: transform .5s var(--ease); filter: drop-shadow(0 6px 5px #220a4d40); }
 .pick-art img { display: block; height: 100%; width: auto; }
 .pick-art img + img { position: absolute; inset: 0; }
 .pick b { position: absolute; z-index: 1; bottom: 11px; font-size: clamp(11px, calc(var(--ch) * .0315), 15px); font-weight: 750; line-height: 1; padding: 6px .6em; border-radius: 99px; white-space: nowrap; transition: background-color .25s, color .25s; }
