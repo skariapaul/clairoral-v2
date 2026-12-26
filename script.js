@@ -617,14 +617,13 @@
     var use = function (id, vb) { return '<svg viewBox="' + vb + '" aria-hidden="true"><use href="#' + id + '"/></svg>'; };
     var img = function (s, c) { return '<img class="' + (c || '') + '" src="' + ASSET + s + '.webp" alt="" draggable="false">'; };
     var ASSET = $('img', cab).getAttribute('src').replace(/[^\/]*$/, '');
-    // The review copy lives in a subfolder with spelled-out file names; follow whatever the page itself uses.
-    var SITE = ASSET.replace(/official\/$/, ''), INDEX = /index\.html$/.test(($('.brand-mark') || {}).href || '') ? 'index.html' : '';
     var P = {
-      mint: { tint: '#a9efc4', paste: '#e2fff0', b: ['#2fae86', '#bff3dc'], pump: 'mint', steps: ['cap', 'pump', 'brush', 'done'], page: 'sensiclair-enamel-care-whitening', name: 'SensiClair in breezy mint' },
-      peach: { tint: '#ffb9c6', paste: '#ffe3e6', b: ['#ff7d92', '#ffd3d9'], pump: 'peach', steps: ['cap', 'pump', 'brush', 'done'], page: 'sensiclair-f-fluoride', name: 'SensiClair F in icy peach' },
-      serum: { tint: '#c3a8ff', paste: '#8a55e0', b: ['#6a2fd6', '#d9c8ff'], pump: 'serum', steps: ['cap', 'pump', 'brush', 'done'], page: 'whitening-tooth-serum', shop: 'buy', name: 'Purple serum' },
-      sonic: { tint: '#a5dcff', paste: '#e2fff0', b: ['#f7fbff', '#4aa8ee'], pump: 'mint', steps: ['power', 'pump', 'brush', 'done'], page: 'soniclair-40000-sonic-toothbrush', name: 'SoniClair 40000' },
-      flosser: { tint: '#ffe06b', paste: '#c9f1ff', b: ['#333', '#999'], steps: ['fill', 'aim', 'jet', 'done'], page: 'cordless-water-flosser', name: 'Water flosser' }
+      mint: { tint: '#a9efc4', paste: '#e2fff0', b: ['#2fae86', '#bff3dc'], pump: 'mint', steps: ['cap', 'pump', 'brush', 'done'] },
+      peach: { tint: '#ffb9c6', paste: '#ffe3e6', b: ['#ff7d92', '#ffd3d9'], pump: 'peach', steps: ['cap', 'pump', 'brush', 'done'] },
+      serum: { tint: '#c3a8ff', paste: '#8a55e0', b: ['#6a2fd6', '#d9c8ff'], pump: 'serum', steps: ['cap', 'pump', 'brush', 'done'] },
+      sonic: { tint: '#a5dcff', paste: '#e2fff0', b: ['#f7fbff', '#4aa8ee'], pump: 'mint', steps: ['power', 'pump', 'brush', 'done'] },
+      strips: { tint: '#cfc4ff', paste: '#fff', b: ['#1c1686', '#fff'], steps: ['tear', 'peel', 'stick', 'done'] },
+      flosser: { tint: '#ffe06b', paste: '#c9f1ff', b: ['#333', '#999'], steps: ['fill', 'aim', 'jet', 'done'] }
     };
     var SAY = {
       cap: ['Pop the cap.', 'Tap it, or flick it up.'],
@@ -634,8 +633,27 @@
       fill: ['Fill the tank.', 'Press and hold. It takes 300&nbsp;ml.'],
       aim: ['Nozzle in.', 'Mouth first, power second. Tap the flosser.'],
       jet: ['Take aim.', 'Run the jet along the teeth.'],
+      tear: ['Rip it open.', 'Tap the dotted line, or swipe across.'],
+      peel: ['Peel the pair.', 'Tap each strip to lift it off the film.'],
+      stick: ['Stick &rsquo;em on.', 'Drag them to the teeth, or just tap.'],
       done: ['Ready to&nbsp;go.', 'Look at you.']
     };
+    // Every product signs off its own way.
+    var BYE = {
+      mint: ['Mint to&nbsp;be.', 'Go on, say hi to someone.'], peach: ['Just peachy.', 'Mwah.'],
+      serum: ['Dance floor ready.', 'Purple looks good on you.'], sonic: ['All the buzz.', 'Two minutes, well spent.'],
+      flosser: ['Make a splash.', 'The duck approves.'], strips: ['Say cheese.', 'One set down, six to go.']
+    };
+    // Shopify, Singapore store. v = variant id, c = price shown.
+    var CART = 'https://nzsi14-wf.myshopify.com/cart/', SHOP = {
+      mint: { n: 'SensiClair, breezy mint', d: 'The green one. 60 g pump.', o: [['51311928770715:1', 'S$10.90']] },
+      peach: { n: 'SensiClair F, icy peach', d: 'The pink one. 60 g pump.', o: [['51328874315931:1', 'S$9.30']] },
+      serum: { n: 'Whitening Tooth Serum', d: 'The purple one. 30 ml pump.', o: [['51311510225051:1', 'S$29.90', 'Just the serum'], ['51311510225051:1,51311928148123:1', 'S$45', 'Serum + strips']] },
+      strips: { n: 'Whitening Strips', d: 'Seven applications in a box.', o: [['51311928148123:1', 'S$19.90', 'Just the strips'], ['51311510225051:1,51311928148123:1', 'S$45', 'Strips + serum']] },
+      sonic: { n: 'SoniClair 40000', d: 'Five modes, two-minute timer, USB-C.', o: [['51311928836251:1', 'S$59.50']] },
+      flosser: { n: 'Cordless Water Flosser', d: 'Five modes, 300 ml tank, USB-C.', o: [['51311928934555:1', 'S$98.80']] }
+    };
+    var buy = $('.buy'), shown = {};
     var cur = 'mint', at = 0, slides = [], track, pips;
 
     /* Doors: tap, press Enter, or pull either one. */
@@ -671,17 +689,18 @@
       root.style.setProperty('--tint', p.tint); root.style.setProperty('--paste', p.paste);
       root.style.setProperty('--b1', p.b[0]); root.style.setProperty('--b2', p.b[1]);
       host.innerHTML = '<div class="track">' + p.steps.map(function (s) {
-        var t = SAY[s], extra = '';
+        var t = s === 'done' ? BYE[id] : SAY[s], extra = '';
         if (s === 'pump' && id === 'sonic') t = [t[0], 'It needs something minty. Press twice.'];
         if (s === 'brush' && id === 'sonic') t = [t[0], 'Glide over the teeth and let it buzz.'];
         if (s === 'brush' || s === 'jet') extra = '<div class="meter"><i></i></div><div class="row"><button type="button" class="textlike" data-auto>Do it for me</button></div>';
-        if (s === 'done') extra = '<div class="row"><a class="button button-ink" href="' + SITE + 'sg/' + INDEX + '#' + (p.shop || 'stockists') + '">Shop now</a><a class="button button-light" href="#featured">See the collection</a></div><div class="row"><button type="button" class="textlike" data-again>Pick something else</button></div>';
+if (s === 'done') extra = '<div class="row"><button type="button" class="button button-ink" data-buy>Buy now</button><a class="button button-light" href="#featured">See the collection</a></div><div class="row"><button type="button" class="textlike" data-again>Pick something else</button></div>';
         return '<section class="slide slide-' + s + '" data-s="' + s + '" inert><div class="slide-text"><h2 class="shout" tabindex="-1">' + t[0] + '</h2><p>' + t[1] + '</p>' + extra + '</div><div class="act"></div></section>';
-      }).join('') + '<div class="pips" role="group" aria-label="Steps">' + p.steps.map(function (s, i) { return '<button type="button" aria-label="Step ' + (i + 1) + ': ' + SAY[s][0].replace('&nbsp;', ' ') + '">' + (i + 1) + '</button>'; }).join('') + '</div></div>';
+      }).join('') + '<div class="pips" role="group" aria-label="Steps">' + p.steps.map(function (s, i) { return '<button type="button" aria-label="Step ' + (i + 1) + ': ' + SAY[s][0].replace('&nbsp;', ' ').replace('&rsquo;', '’') + '">' + (i + 1) + '</button>'; }).join('') + '</div></div>';
       track = $('.track', host); slides = $$('.slide', track); pips = $$('.pips button', track);
       pips.forEach(function (b, i) { b.addEventListener('click', function () { go(i); }); });
       var again = $('[data-again]', track);
       again.addEventListener('click', function () { $('#cabinet').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
+      $('[data-buy]', track).addEventListener('click', function () { offer(cur); });
       go(0, true);
     }
     function go(i, first) {
@@ -755,10 +774,93 @@
       },
       brush: function (a, s, p) { scrub(a, s, p, false); },
       jet: function (a, s, p) { scrub(a, s, p, true); },
-      done: function (a) {
-        a.innerHTML = '<div class="mirror"><div class="mouth grin">' + use('mouth', '0 0 1000 620') + '</div>' + [[12, 14, 15, 0], [80, 10, 11, .5], [88, 62, 15, 1], [6, 66, 10, 1.3], [60, 34, 8, .8], [36, 44, 7, .2]].map(function (k) { return '<span class="star" style="left:' + k[0] + '%;top:' + k[1] + '%;--z:' + k[2] + '%;--w:' + k[3] + 's">' + use('star', '0 0 100 100') + '</span>'; }).join('') + '</div>';
+      tear: function (a, s) {
+        a.innerHTML = '<div class="sachet"><span class="in">' + img('strip-top') + img('strip-low') + '</span><i class="main"></i><i class="end"></i><button type="button" class="tear" aria-label="Tear the sachet open"></button></div>';
+        var k = $('.sachet', a), t = $('.tear', a), x0 = null, rip = function () { if (k.classList.contains('torn')) return; k.classList.add('torn'); t.remove(); $('.slide-text p', s).textContent = 'Rrrrip.'; next(s, 1700); };
+        t.addEventListener('pointerdown', function (e) { x0 = [e.clientX, e.clientY]; t.setPointerCapture(e.pointerId); });
+        t.addEventListener('pointermove', function (e) { if (x0 && Math.hypot(e.clientX - x0[0], e.clientY - x0[1]) > 60) rip(); });
+        t.addEventListener('click', rip);
+      },
+      peel: function (a, s) {
+        a.innerHTML = '<div class="card"><button type="button" aria-label="Peel the straight strip">' + img('strip-top') + '</button><button type="button" aria-label="Peel the shaped strip">' + img('strip-low') + '</button></div>';
+        var n = 0; $$('button', a).forEach(function (b) { b.addEventListener('click', function () { if (b.classList.contains('off')) return; b.classList.add('off'); n++; $('.slide-text p', s).textContent = n > 1 ? 'Sticky fingers.' : 'And the other one.'; if (n > 1) next(s, 900); }); });
+      },
+      stick: function (a, s) {
+        a.innerHTML = mirror('<div class="mouth">' + MOUTH + worn('') + '</div>') + '<button type="button" class="loose" aria-label="Stick the straight strip on the top teeth">' + img('strip-top') + '</button><button type="button" class="loose" aria-label="Stick the shaped strip on the bottom teeth">' + img('strip-low') + '</button>';
+        var w = $$('.worn path', a), n = 0, zone = $('.mirror', a);
+        $$('.loose', a).forEach(function (b, i) {
+          var g = null, moved = false, on = function () { if (b.classList.contains('stuck')) return; b.classList.add('stuck'); w[i].classList.add('on'); n++; $('.slide-text p', s).textContent = n > 1 ? 'Smooth them down. Perfect.' : 'One more to go.'; if (n > 1) next(s, 1300); };
+          b.addEventListener('pointerdown', function (e) { g = [e.clientX, e.clientY]; moved = false; b.setPointerCapture(e.pointerId); });
+          b.addEventListener('pointermove', function (e) { if (!g) return; var x = e.clientX - g[0], y = e.clientY - g[1]; if (Math.hypot(x, y) > 8) moved = true; b.style.translate = x + 'px ' + y + 'px'; });
+          b.addEventListener('pointerup', function (e) { g = null; if (!moved) return; var r = zone.getBoundingClientRect(); if (e.clientY < r.top + r.height * .74 && e.clientY > r.top && e.clientX > r.left && e.clientX < r.right) on(); else b.style.translate = ''; });
+          b.addEventListener('pointercancel', function () { g = null; b.style.translate = ''; });
+          b.addEventListener('click', function () { if (!moved) on(); moved = false; });
+        });
+      },
+      done: function (a, s) {
+        END[cur](a, s); var id = cur;
+        // The offer comes up by itself once per product; the button brings it back.
+        if (!shown[id]) setTimeout(function () { if (slides[at] === s && s.isConnected && !buy.open && root.getBoundingClientRect().top < innerHeight * .4 && root.getBoundingClientRect().bottom > innerHeight * .5) offer(id); }, id === 'strips' ? 6200 : 4200);
       }
     };
+
+    var MOUTH = use('mouth', '0 0 1000 620');
+    var GRIN = '<div class="mouth grin">' + MOUTH + '</div>';
+    function mirror(x, c) { return '<div class="mirror ' + (c || '') + '">' + x + '</div>'; }
+    function worn(c) { return '<svg class="worn" viewBox="0 0 1000 620" aria-hidden="true"><g clip-path="url(#mouth-in)" fill="#2a22a6" stroke="#4b43cf" stroke-width="3"><path class="' + c + '" d="M212 212Q500 186 788 212L796 288Q500 342 204 288Z"/><path class="' + c + '" d="M262 330q18 6 26 24 40-10 60 6 152 26 304 0 20-16 60-6 8-18 26-24l-34 74Q500 470 296 404Z"/></g></svg>'; }
+    function fly(id, vb, a, l) { return l.map(function (k) { return '<span class="fly" style="--a:' + a + ';--x:' + k[0] + '%;--y:' + k[1] + '%;--z:' + k[2] + '%;--w:' + k[3] + 's;--tx:' + (k[4] || 0) + '%;--ty:' + (k[5] || 0) + '%;--d:' + (k[6] || 3) + 's">' + use(id, vb) + '</span>'; }).join(''); }
+    var END = {
+      // A breath of mint: wind and leaves out of the grin.
+      mint: function (a) {
+        a.innerHTML = mirror(GRIN + '<svg class="gust" viewBox="0 0 1000 704" aria-hidden="true"><path d="M430 350c180-60 330-40 420-110s0-150-60-90 60 120 190 60"/><path d="M470 390c200 10 330 60 520-10"/><path d="M440 430c170 60 280 60 380 120s20 140-40 90 40-110 200-70"/></svg>') +
+          fly('leaf', '0 0 120 70', 'blow', [[44, 46, 13, 0, 340, -420], [46, 50, 10, .5, 480, 60], [42, 52, 12, 1, 260, 480], [46, 48, 9, 1.5, 540, -260], [44, 50, 11, 2, -330, -420], [44, 50, 9, 2.4, -420, 260]]);
+      },
+      // A kiss, with peaches and hearts.
+      peach: function (a) {
+        a.innerHTML = mirror('<div class="mouth swap-a">' + MOUTH + '</div><div class="mouth swap-b">' + use('kiss', '0 0 400 330') + '</div>') +
+          '<span style="color:#ff4f7e;fill:currentColor">' + fly('heart', '0 0 100 90', 'rise', [[47, 40, 9, 1.4], [62, 46, 6, 1.9], [32, 44, 7, 2.3], [54, 38, 5, 2.8], [40, 40, 8, 3.2]]) + '</span>' +
+          fly('peach', '0 0 120 120', 'tumble', [[3, 0, 11, 1.2, 0, 900, 3.4], [84, 0, 13, 1.8, 0, 760, 3.8], [16, 0, 8, 2.6, 0, 1200, 3.1], [92, 0, 8, 3, 0, 1200, 3.3]]);
+      },
+      // Lights down, disco ball on.
+      serum: function (a) {
+        a.innerHTML = mirror('<div class="end-in"><i class="spots"></i><i class="beam" style="--c:#ff7ad9;--w:0s"></i><i class="beam" style="--c:#7ad9ff;--w:-.9s"></i><i class="beam" style="--c:#ffe06b;--w:-1.8s"></i></div><span class="ball">' + use('disco', '0 0 200 260') + '</span><div class="mouth">' + MOUTH + '</div>', 'club');
+      },
+      // Sound waves off a brush that will not sit still.
+      sonic: function (a) {
+        a.innerHTML = '<i class="wave" style="--w:0s"></i><i class="wave" style="--w:.6s"></i><i class="wave" style="--w:1.2s"></i>' + mirror('<div class="end-in"><span class="eq">' + [.3, .8, .5, 1, .6, .9, .4, 1, .7, .5, .9, .3].map(function (v, k) { return '<i style="--v:' + v + ';--k:' + k + '"></i>'; }).join('') + '</span></div><div class="mouth" style="top:43%"><div class="hum">' + MOUTH + '</div></div>');
+      },
+      // The mirror fills up and somebody floats in.
+      flosser: function (a) {
+        var w = function (c, o) { return '<span class="tide ' + o + '"><svg viewBox="0 0 1600 500" preserveAspectRatio="none" aria-hidden="true"><path fill="' + c + '" d="M0 40q100-60 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0V500H0Z"/></svg></span>'; };
+        a.innerHTML = mirror('<div class="mouth grin" style="top:46%">' + MOUTH + '</div><div class="end-in">' + w('#4fc3f7', 'b') + '<span class="duck">' + use('duck', '0 0 200 170') + '</span>' + w('#2aa7f0', '') + '</div>');
+      },
+      // Half an hour in two seconds, strips off, picture taken.
+      strips: function (a, s) {
+        a.innerHTML = mirror('<div class="mouth">' + MOUTH + worn('on') + '</div><i class="flash"></i>') + '<span class="clock"><b>30:00</b></span><span class="snap"><div>' + MOUTH + '</div><b>#clairoral</b></span>';
+        var c = $('.clock', a), b = $('b', c), t0 = performance.now(), p = $('.slide-text p', s), last = p.textContent; p.textContent = 'Thirty minutes. We’ll skip ahead.';
+        (function run(ts) {
+          if (!c.isConnected) return; var k = Math.min(1, Math.max(0, ts - t0 - 500) / (still ? 1 : 2200)), left = Math.round((1 - k) * 1800);
+          c.style.setProperty('--t', 1 - k); b.textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+          if (k < 1) return requestAnimationFrame(run);
+          c.classList.add('gone'); $$('.worn path', a).forEach(function (x, i) { setTimeout(function () { x.classList.add('fall'); }, i * 220); });
+          setTimeout(function () { $('.flash', a).classList.add('go'); $('.snap', a).classList.add('go'); p.textContent = last; }, 1150);
+        })(t0);
+      }
+    };
+
+    /* The offer ------------------------------------------------------------------- */
+    function offer(id) {
+      var o = SHOP[id], go = $('.buy-go', buy); shown[id] = true;
+      buy.style.setProperty('--tint', P[id].tint);
+      $('.buy-art', buy).innerHTML = '<span class="pick-art">' + $('[data-pick=' + id + '] .pick-art', cab).innerHTML + '</span>';
+      $('#buy-name').textContent = o.n; $('.buy-what', buy).textContent = o.d;
+      $('.buy-opts', buy).innerHTML = o.o.length < 2 ? '<strong class="only">' + o.o[0][1] + '</strong>' : o.o.map(function (x, i) { return '<label><input type="radio" name="buy" value="' + x[0] + '"' + (i ? '' : ' checked') + '><span>' + x[2] + '</span><strong>' + x[1] + '</strong></label>'; }).join('');
+      go.href = CART + o.o[0][0];
+      if (!buy.open) buy.showModal();
+    }
+    buy.addEventListener('change', function (e) { $('.buy-go', buy).href = CART + e.target.value; });
+    $('.buy-x', buy).addEventListener('click', function () { buy.close(); });
+    buy.addEventListener('click', function (e) { if (e.target === buy) { var r = buy.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) buy.close(); } });
 
     /* Brushing: wherever the brush rubs, foam stays. Ten spots along each row,
        and every spot wants a few passes. The jet sprays water the same way. */
