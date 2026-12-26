@@ -654,6 +654,9 @@
       flosser: { n: 'Cordless Water Flosser', d: 'Five modes, 300 ml tank, USB-C.', o: [['51311928934555:1', 'S$98.80']] }
     };
     var buy = $('.buy'), shown = {};
+    // The phone buzzes along with the two products that buzz. Android browsers do
+    // this; iPhones have no vibration for web pages, so there it is simply silent.
+    var buzz = function (p) { if (!still && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
     var cur = 'mint', at = 0, slides = [], track, pips;
 
     /* Doors: tap, press Enter, or pull either one. */
@@ -704,7 +707,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       go(0, true);
     }
     function go(i, first) {
-      at = i;
+      at = i; if (!first) buzz(0);
       slides.forEach(function (s, k) { s.classList.toggle('now', k === i); s.classList.toggle('past', k < i); s.inert = k !== i; });
       pips.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
       var s = slides[i], a = $('.act', s); a.innerHTML = ''; ACT[s.dataset.s](a, s, P[cur]);
@@ -753,7 +756,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       },
       power: function (a, s) {
         a.innerHTML = '<div class="device" style="--ar:370/3310;--tilt:8deg">' + img('float-sonic-hd') + '<button type="button" class="dot" style="left:49.6%;top:67.6%;--dotc:#4aa8ee" aria-label="Turn the brush on"></button></div>';
-        $('.dot', a).addEventListener('click', function () { this.remove(); $('.device', a).classList.add('on'); $('.slide-text p', s).textContent = 'Bzzzzz.'; next(s, 1300); });
+        $('.dot', a).addEventListener('click', function () { this.remove(); $('.device', a).classList.add('on'); $('.slide-text p', s).textContent = 'Bzzzzz.'; buzz(1200); next(s, 1300); });
       },
       fill: function (a, s) {
         a.innerHTML = '<div class="device" style="--ar:408/1500">' + img('float-flosser') + '<span class="water"><i></i></span><button type="button" class="tank" aria-label="Hold to fill the water tank"></button></div><span class="ml"><b>0</b><small> ml</small></span>';
@@ -769,7 +772,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         var d = $('.device', a), b = $('.dot', a), p = $('.slide-text p', s), n = 0; b.style.setProperty('--dotc', 'transparent');
         b.addEventListener('click', function () {
           if (!n++) { d.style.left = '62%'; d.style.top = '86%'; p.textContent = 'Good. Now press the power button.'; b.style.cssText = 'left:23%;top:36.6%;--dotc:#fff'; b.setAttribute('aria-label', 'Turn the flosser on'); }
-          else { b.remove(); d.classList.add('on'); p.textContent = 'Here we go.'; next(s, 900); }
+          else { b.remove(); d.classList.add('on'); p.textContent = 'Here we go.'; buzz(800); next(s, 900); }
         });
       },
       brush: function (a, s, p) { scrub(a, s, p, false); },
@@ -827,6 +830,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       },
       // Sound waves off a brush that will not sit still.
       sonic: function (a) {
+        buzz([220, 90, 220, 90, 420, 140, 220, 90, 220, 90, 420]);
         a.innerHTML = '<i class="wave" style="--w:0s"></i><i class="wave" style="--w:.6s"></i><i class="wave" style="--w:1.2s"></i>' + mirror('<div class="end-in"><span class="eq">' + [.3, .8, .5, 1, .6, .9, .4, 1, .7, .5, .9, .3].map(function (v, k) { return '<i style="--v:' + v + ';--k:' + k + '"></i>'; }).join('') + '</span></div><div class="mouth" style="top:43%"><div class="hum">' + MOUTH + '</div></div>');
       },
       // The mirror fills up and somebody floats in.
@@ -850,7 +854,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
 
     /* The offer ------------------------------------------------------------------- */
     function offer(id) {
-      var o = SHOP[id], go = $('.buy-go', buy); shown[id] = true;
+      var o = SHOP[id], go = $('.buy-go', buy); shown[id] = true; buzz(0);
       buy.style.setProperty('--tint', P[id].tint);
       $('.buy-art', buy).innerHTML = '<span class="pick-art">' + $('[data-pick=' + id + '] .pick-art', cab).innerHTML + '</span>';
       $('#buy-name').textContent = o.n; $('.buy-what', buy).textContent = o.d;
@@ -869,7 +873,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       var z = $('.scrub', a), c = $('canvas', z), g = c.getContext('2d'), tool = document.createElement('div'), meter = $('.meter', s), W, H, D = Math.min(2, devicePixelRatio || 1);
       tool.className = 'tool ' + (jet ? 'jet' : 'brush') + (cur === 'sonic' || jet ? ' buzz' : '');
       tool.innerHTML = jet ? img('float-flosser') : use('brush-tool', '0 0 160 640'); if (jet) tool.style.height = '120%'; z.append(tool);
-      var bed = document.createElement('canvas'), top = document.createElement('canvas'), bg = bed.getContext('2d'), tg = top.getContext('2d'), made = 0, foam = [], drops = [], spots = [], x = 0, y = 0, lx = null, ly, live = true, going = false, total;
+      var bed = document.createElement('canvas'), top = document.createElement('canvas'), bg = bed.getContext('2d'), tg = top.getContext('2d'), made = 0, foam = [], drops = [], spots = [], x = 0, y = 0, lx = null, ly, live = true, going = false, hums = jet || cur === 'sonic', hum = 0, total;
       for (var r = 0; r < 2; r++) for (var i = 0; i < 9; i++) { var u = (i - 4) / 4; spots.push({ x: .5 + u * .29, y: (r ? .60 : .42) - u * u * .055, n: 0 }); }
       total = spots.length * 5;
       var fit = function () { W = z.clientWidth; H = z.clientHeight; [[c, g], [bed, bg], [top, tg]].forEach(function (k) { k[0].width = W * D; k[0].height = H * D; k[1].setTransform(D, 0, 0, D, 0, 0); }); if (lx === null) place(W * .8, H * .86); paint(0); };
@@ -899,6 +903,8 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         nx = Math.max(0, Math.min(W, nx)); ny = Math.max(0, Math.min(H, ny));
         if (lx === null) { lx = nx; ly = ny; }
         var d = Math.hypot(nx - lx, ny - ly); place(nx, ny);
+        // Topped up while the hand keeps moving, so it stops soon after the hand does.
+        if (hums && d > 1 && performance.now() - hum > 110) { hum = performance.now(); buzz(170); }
         if (d < W * .022) return; lx = nx; ly = ny;
         var on = Math.abs(nx / W - .5) < .42 && Math.abs(ny / H - .5) < .32, rad = W * (jet ? .08 : .085), k;
         if (on) for (k = 0; k < (jet ? 5 : 8); k++) {
@@ -911,7 +917,7 @@ else if (made < 1500) { made++; var lay = k < 3; foam.push({ bed: lay, x: nx + (
         if (v > .93) finish();
       };
       var finish = function () {
-        if (!live) return; live = false; meter.style.setProperty('--m', 1); $('.slide-text p', s).textContent = jet ? 'Splash.' : 'That’s foam. Rinse!';
+        if (!live) return; live = false; if (hums) buzz(0); meter.style.setProperty('--m', 1); $('.slide-text p', s).textContent = jet ? 'Splash.' : 'That’s foam. Rinse!';
         setTimeout(function () { z.classList.add('rinse'); }, still ? 0 : 650); next(s, 1700);
       };
       z.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' && !e.buttons && e.pressure === 0) return; var b = z.getBoundingClientRect(); move((e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height); });
