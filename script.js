@@ -690,6 +690,7 @@
 
     /* Slides -------------------------------------------------------------------- */
     function build(id) {
+      shown[id] = false;
       cur = id; at = 0; var p = P[id];
       root.style.setProperty('--tint', p.tint); root.style.setProperty('--paste', p.paste);
       
@@ -804,8 +805,15 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       },
       done: function (a, s) {
         END[cur](a, s); var id = cur;
-        // The offer comes up by itself once per product; the button brings it back.
-        if (!shown[id]) setTimeout(function () { if (slides[at] === s && s.isConnected && !buy.open && root.getBoundingClientRect().top < innerHeight * .4 && root.getBoundingClientRect().bottom > innerHeight * .5) offer(id); }, id === 'strips' ? 6200 : 4200);
+        // The offer comes up by itself at the end of every run; the button brings it back.
+        // If the routine is scrolled out of view it waits, then opens when it is back.
+        if (shown[id]) return;
+        var ask = function () {
+          if (slides[at] !== s || !s.isConnected || shown[id]) return;
+          var r = root.getBoundingClientRect();
+          if (!buy.open && r.top < innerHeight * .5 && r.bottom > innerHeight * .4) offer(id); else setTimeout(ask, 400);
+        };
+        setTimeout(ask, { strips: 6200, mint: 4200 }[id] || 3000);
       }
     };
 
