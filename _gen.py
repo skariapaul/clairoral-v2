@@ -215,7 +215,7 @@ SHEETS = {
                  ("Charging", "USB-C, 5 V, 1 A"), ("Water rating", "IPX7"),
                  ("Use and store at", "5 to 40 °C"),
                  ("Spare heads", '<a href="/products/replacement-brush-heads/">SoniClair brush heads, two per pack</a>')],
-        "note": "Figures are from the pack. Battery life depends on how you use it.",
+        "note": "Battery life depends on how you use it.",
     },
     "cr503": {
         "stats": [("300 ml", "water tank"), ("8", "pressure levels, 10 to 110 PSI"),
@@ -228,7 +228,7 @@ SHEETS = {
                  ("Charging", "USB-C, 5 V, 1 A. About 6 hours"), ("Water rating", "IPX7"),
                  ("Use and store at", "5 to 40 °C"),
                  ("In the box", "Water flosser, 2 standard nozzles, USB-C cable, manual")],
-        "note": "Put the nozzle in your mouth before you switch it on. Your mirror will thank you. Figures are from the pack, and battery life depends on how you use it.",
+        "note": "Put the nozzle in your mouth before you switch it on. Your mirror will thank you. Battery life depends on how you use it.",
     },
 }
 
