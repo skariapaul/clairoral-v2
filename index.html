@@ -31,7 +31,7 @@
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- ?v bumped whenever style.css or script.js changes, so browsers holding a
      cached copy pick up the new version. -->
-<link rel="stylesheet" href="style.css?v=85">
+<link rel="stylesheet" href="style.css?v=86">
 
 <!-- Set before first paint so scroll-reveal blocks never flash in and out. -->
 <script>document.documentElement.classList.add('js');</script>
@@ -187,6 +187,25 @@
   </div>
 </section>
 
+<!-- The packs drop into the pouch as you scroll. --p runs 0 to 1. -->
+<section class="pack" data-pack>
+  <i class="lather" aria-hidden="true"></i>
+  <div class="pack-pin">
+    <div class="pack-text">
+      <h2 class="shout">Pack light.</h2>
+      <p>Sleepovers, gym bags, 6am flights. Bring the good stuff.</p>
+    </div>
+    <div class="pouch" aria-hidden="true">
+      <div class="pouch-back"></div>
+      <img style="--i:0;--x:12%;--r:-9deg;--h:87%" src="official/float-peach.webp" alt="" loading="lazy" width="128" height="594">
+      <img style="--i:.7;--x:77%;--r:11deg;--h:113%" src="official/float-sonic-hd.webp" alt="" loading="lazy" width="370" height="3310">
+      <img style="--i:1.4;--x:54%;--r:4deg;--h:77%" src="official/float-tongue.webp" alt="" loading="lazy" width="245" height="896">
+      <img style="--i:2.1;--x:30%;--r:-2deg;--h:70%" src="official/float-serum.webp" alt="" loading="lazy" width="168" height="562">
+      <div class="pouch-front"><img src="official/logo-oralcare-white.png" alt="" width="467" height="79"></div>
+    </div>
+  </div>
+</section>
+
 <section class="shelf" id="featured">
   <i class="lather" aria-hidden="true"></i>
   <h2 class="shout">What’s on the shelf</h2>
@@ -322,6 +341,6 @@
   </div>
 </div>
 
-<script src="script.js?v=85"></script>
+<script src="script.js?v=86"></script>
 </body>
 </html>
