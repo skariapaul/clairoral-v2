@@ -800,16 +800,17 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         var b = $('.bottle', a), side = $('.side', a), blob = $('.blob', a), drop = $('.drop', a), n = 0, busy = false;
         $('.capimg', b).remove();
         var serum = p.pump === 'serum', nx = serum ? .24 : .115, ny = serum ? .075 : .066;
+        // Brush and bottle are drawn to nearly one scale. The brush is the longest thing
+        // here, so it is sized first, to the room there is; the bottle follows from it.
         var lay = function () {
-          var W = a.clientWidth, H = a.clientHeight, bh = H * (serum ? 1.28 : 1.5), bw = bh * (serum ? 444 / 1425 : 321 / 1545);
-          var left = W * (W < 560 ? son ? .62 : .7 : .66), x = left - bw / 2 + bw * nx - 10, y = H * .09 + bh * ny, w = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches ? W * 1.05 : Math.min(W * .64, Math.max(600, H * .66));
-          b.style.left = left + 'px'; var tall = 190 / 1163, tip = .913, slim = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches;
-          // The sonic brush is drawn whole, handle and all, so it is longer and leans.
-          if (son) { w *= W < 560 ? 1.32 : 1.42; tall = 370 / 3310; tip = .942; }
-          // A hand brush leans just enough for its whole handle to fit beside the bottle.
-          else { w = slim ? (x - 14) / .8 / tip : Math.min(W * .86, Math.max(640, H * .95)); }
-          side.style.cssText = 'width:' + w + 'px;height:' + w * tall + 'px;left:' + (x - w * tip) + 'px;top:' + (y + H * .2) + 'px';
-          drop.style.left = x + 'px'; drop.style.top = y + 'px'; drop.style.setProperty('--fall', H * .2 + w * .02 + 'px');
+          var W = a.clientWidth, H = a.clientHeight, ox = a.offsetLeft, slim = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches;
+          var ar = serum ? 444 / 1425 : 321 / 1545, lean = slim ? 48 : 25, rad = lean / 57.3, tall = son ? 370 / 3310 : 190 / 1163, tip = son ? .942 : .913, ratio = (serum ? 1.3 : 1.12) * (son ? 1.12 : 1);
+          var left = W * (slim ? .77 : .74), most = slim ? (H + 14) * (serum ? .88 : .97) : H * (serum ? 1 : 1.14), bh = most, x, w, k;
+          for (k = 0; k < 4; k++) { x = left - bh * ar / 2 + bh * ar * nx - bh * .012; w = Math.min(bh * ratio, (x + ox - (slim ? 16 : (ox + W) * .27)) / Math.cos(rad) / tip, slim ? (H + 6 - Math.max(0, H + 14 - bh) * .4 - bh * (ny + .13)) / Math.sin(rad) / tip : 1e4); bh = Math.min(most, Math.max(w / ratio * (slim ? 1.12 : 1), most * (slim ? .8 : .7))); }
+          var top = slim ? Math.max(0, (H + 14 - bh) * .4) : Math.max(0, H * 1.13 - bh), y = top + bh * ny, fall = bh * .13;
+          b.style.cssText += ';left:' + left + 'px;height:' + bh + 'px;top:' + top + 'px';
+          side.style.cssText = 'width:' + w + 'px;height:' + w * tall + 'px;left:' + (x - w * tip) + 'px;top:' + (y + fall) + 'px;rotate:' + -lean + 'deg';
+          drop.style.left = x + 'px'; drop.style.top = y + 'px'; drop.style.setProperty('--fall', fall + 'px');
         };
         lay(); new ResizeObserver(lay).observe(a);
         var c = document.createElement('button'); c.type = 'button'; c.className = 'pumpbtn'; c.setAttribute('aria-label', 'Press the pump'); b.append(c);
