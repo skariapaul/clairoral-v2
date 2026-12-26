@@ -28,7 +28,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=57">
+<link rel="stylesheet" href="/style.css?v=58">
 
 <script>document.documentElement.classList.add('js');</script>
 
@@ -37,10 +37,11 @@
 <style>
   .sg-buy { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(130px, 14vw, 220px); border-radius: 32px; background: #5b2aa3; color: #fff; overflow: hidden; scroll-margin-top: 96px; }
   .sg-buy-pack { display: grid; place-items: center; padding: 48px; background: #d9c9f4; }
-  .sg-buy-pack img { width: auto; height: min(56vh, 480px); max-width: 100%; object-fit: contain; }
+  .sg-buy-pack { --H: min(56vh, 480px); }
+  .sg-buy-pack img { width: auto; height: var(--H); max-width: 100%; object-fit: contain; }
   .sg-buy-pack img { grid-area: 1 / 1; transition: translate .7s var(--ease), scale .7s var(--ease), opacity .4s; }
-  .sg-buy-pack .sg-strips { height: auto; width: min(54%, 300px); align-self: end; justify-self: end; opacity: 0; translate: 60px 0; rotate: -6deg; visibility: hidden; }
-  .sg-buy:has([value*=","]:checked) .sg-buy-pack img:first-child { translate: -16% -5%; scale: .9; }
+  .sg-buy-pack .sg-strips { height: calc(var(--H) * .474); width: auto; max-width: none; margin-bottom: 4%; align-self: end; justify-self: end; opacity: 0; translate: 60px 0; rotate: -6deg; visibility: hidden; }
+  .sg-buy:has([value*=","]:checked) .sg-buy-pack img:first-child { translate: -34% -8%; scale: .75; }
   .sg-buy:has([value*=","]:checked) .sg-strips { opacity: 1; translate: 0 0; visibility: visible; }
   .sg-buy-copy { padding: clamp(32px, 5vw, 76px); align-self: center; }
   .sg-buy .text-link { color: #fff; }
@@ -66,7 +67,7 @@
   @media (max-width: 760px) {
     .sg-buy { grid-template-columns: minmax(0, 1fr); margin-top: 100px; border-radius: 26px; }
     .sg-buy-pack { padding: 32px; }
-    .sg-buy-pack img { height: 300px; }
+    .sg-buy-pack { --H: 300px; }
     .sg-buy-copy { padding: 30px 24px 34px; }
     .sg-buy-row .button { flex: 1; }
   }
@@ -498,7 +499,7 @@
 
 </div>
 
-<script src="/script.js?v=57"></script>
+<script src="/script.js?v=58"></script>
 <script>
 /* Pack choice: rewrites the Buy link. Without it the link buys the serum. */
 document.querySelectorAll('[data-buy]').forEach(function (set) {

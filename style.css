@@ -1619,11 +1619,11 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .floats { position: absolute; inset: 0; z-index: 2; }
 .floats img { position: absolute; width: auto; height: var(--h); translate: var(--dx, 0) var(--dy, 0); rotate: var(--r); filter: drop-shadow(-26px 40px 14px #0a4a6e66); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; animation: bob 6s ease-in-out infinite alternate; }
 .floats img.held { cursor: grabbing; z-index: 5; }
-.f1 { --h: 58svh; --r: 10deg; left: 68.5%; top: 33%; }
-.f2 { --h: 46svh; --r: -24deg; left: 57.5%; top: 50%; animation-duration: 7.4s !important; }
-.f3 { --h: 74svh; --r: 22deg; left: 84%; top: 17%; animation-duration: 5.2s !important; }
-.f4 { --h: 40svh; --r: 64deg; left: 73%; top: 1%; animation-duration: 8s !important; }
-.f5 { --h: 26svh; --r: -13deg; left: 33%; top: 66%; animation-duration: 6.6s !important; }
+.f1 { --h: 41svh; --r: 9deg; left: 71%; top: 43%; }
+.f2 { --h: 51svh; --r: -24deg; left: 58.5%; top: 43%; animation-duration: 7.4s !important; }
+.f3 { --h: 66svh; --r: 21deg; left: 86%; top: 25%; animation-duration: 5.2s !important; }
+.f4 { --h: 51svh; --r: 66deg; left: 76%; top: -4%; animation-duration: 8s !important; }
+.f5 { --h: 27svh; --r: -13deg; left: 33%; top: 66%; animation-duration: 6.6s !important; }
 @keyframes bob { from { transform: translate(-6px, -9px) rotate(-2.5deg); } to { transform: translate(8px, 10px) rotate(3deg); } }
 
 /* Full-screen photographs */
@@ -1686,7 +1686,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .pouch-back { position: absolute; inset: 0; border-radius: 8% 8% 12% 12%; background: #7a3fe0; box-shadow: 0 40px 50px -26px #5e0f3d99; }
 .pouch-back::before { content: ""; position: absolute; left: -2%; right: -2%; top: -3%; height: 8%; border-radius: 99px; background: repeating-linear-gradient(90deg, #ffe06b 0 5px, #d9ac22 5px 9px); }
 .pouch > img { position: absolute; left: var(--x); bottom: 5%; height: var(--h); width: auto; --q: clamp(0, (var(--p, 1) * 3.6 - var(--i)) / 1.2, 1); transform: translateY(calc((1 - var(--q)) * -135svh)) rotate(calc(var(--r) + (1 - var(--q)) * 70deg)); }
-.pouch-front { position: absolute; inset: 38% 0 0; border-radius: 3% 3% 14% 14% / 5% 5% 20% 20%; display: grid; place-items: center; background: linear-gradient(115deg, #ffffff2e 0 18%, #0000 18% 24%, #ffffff24 24% 29%, #0000 29%), #6a2fd6e0; }
+.pouch-front { position: absolute; inset: 46% 0 0; border-radius: 3% 3% 14% 14% / 5% 5% 20% 20%; display: grid; place-items: center; background: linear-gradient(115deg, #ffffff2e 0 18%, #0000 18% 24%, #ffffff24 24% 29%, #0000 29%), #6a2fd6e0; }
 .pouch-front img { width: 52%; height: auto; }
 
 /* Ask */
@@ -1730,7 +1730,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .clair-site .sg-store h3 { font-size: clamp(34px, 3.5vw, 56px); }
 
 /* Upright screens: words on top, packs in the middle. */
-@media (max-aspect-ratio: 1/1) { .f1 { --h: 32svh; left: 38%; top: 39%; } .f2 { --h: 28svh; left: 11%; top: 39%; } .f3 { --h: 42svh; left: 75%; top: 31%; --r: 17deg; } .f4 { --h: 23svh; left: 60%; top: 25%; --r: 74deg; } .f5 { --h: 14svh; left: 68%; top: 80%; } }
+@media (max-aspect-ratio: 1/1) { .f1 { --h: 23svh; left: 40%; top: 47%; } .f2 { --h: 29svh; left: 12%; top: 41%; } .f3 { --h: 37svh; left: 78%; top: 36%; --r: 15deg; } .f4 { --h: 29svh; left: 50%; top: 23%; --r: 76deg; } .f5 { --h: 15svh; left: 68%; top: 79%; } }
 @media (max-width: 760px) {
   .home .site-header { margin-bottom: -76px; }
   .band { margin-top: -76px; padding-top: 76px; }
@@ -1763,9 +1763,48 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 }
 /* Tighter windows: packs step clear of the words. */
 @media (min-aspect-ratio: 1/1) and (max-width: 1240px) { .f5 { left: 43%; } }
-@media (max-width: 760px) and (max-height: 720px) and (max-aspect-ratio: 1/1) { .f1 { --h: 25svh; top: 39%; } .f2 { --h: 23svh; top: 39%; } .f3 { --h: 30svh; top: 34%; } .f4 { --h: 18svh; top: 31%; } }
+@media (max-width: 760px) and (max-height: 720px) and (max-aspect-ratio: 1/1) { .f1 { --h: 18.5svh; top: 47%; } .f2 { --h: 23.5svh; top: 43%; } .f3 { --h: 30svh; top: 38%; } .f4 { --h: 23.5svh; top: 30%; } .f5 { --h: 12svh; } }
 @media (prefers-reduced-motion: reduce) {
   .js .scene { height: auto; margin-bottom: 0; } .js .scene > .screen { position: relative; }
   .js .pack { height: auto; }
   .floats img, .js .sink .shout { animation: none; }
 }
+/* === true-size start === */
+/* --- True to size -----------------------------------------------------------
+   Every pack is drawn to one scale. --mm is how tall the whole picture stands in
+   real life, its clear margin included; --tall is the room a 275 mm pack fills.
+   Measured from the Dec 2026 desk photos: flosser 260, sonic box 232, CR210 card
+   230, CR124 card 253, SensiClair F carton 179, serum carton 146, brush-head
+   pack 164. The rest are worked out from packs in the same format. */
+:is([src*="/waterflosser."]) { --mm: 272; }
+:is([src*="/cr180-toothbrush."], [src*="/cr150-toothbrush."], [src*="/cr120-toothbrush."], [src*="/cr110-toothbrush."], [src*="/cr124-ortho-set."], [src*="/cr124-ortho-purple."], [src*="/cr242-tongue-brush."]) { --mm: 264; }
+:is([src*="/soniclair-40000."]) { --mm: 263; }
+:is([src*="/cr210-tongue-steel."]) { --mm: 240; }
+:is([src*="/cr409-brush."]) { --mm: 231; }
+:is([src*="/cr220-tongue-copper."], [src*="/tongue-cleaner-loop."], [src*="/tongue-cleaner-rainbow."]) { --mm: 230; }
+:is([src*="/float-sonic-hd."]) { --mm: 226; }
+:is([src*="/cr325-sensiclair-f."]) { --mm: 187; }
+:is([src*="/cr320-sensiclair-enamel."]) { --mm: 186; }
+:is([src*="/brush-heads."]) { --mm: 172; }
+:is([src*="/cr228-durafloss."]) { --mm: 161; }
+:is([src*="/cr090-flossmate."]) { --mm: 156; }
+:is([src*="/cr310-whitening-serum."]) { --mm: 152; }
+:is([src*="/pocketfloss-refill."], [src*="/interfloss."]) { --mm: 150; }
+:is([src*="/whitening-duo."]) { --mm: 141; }
+:is([src*="/cr259-orthowax."]) { --mm: 130; }
+:is([src*="/cr235-pocketfloss."]) { --mm: 104; }
+:is([src*="/cr311-whitening-strips."]) { --mm: 96; }
+:is([src*="/brush-heads-pair."]) { --mm: 82; }
+.product-card .official-product-image, .related-media img, .shelf img, .feature-media img { --h: calc(var(--tall) * var(--mm, 200) / 275); object-fit: contain; object-position: 50% 100%; }
+.product-visual { --tall: 91%; }
+@media (min-width: 601px) { .product-card .product-visual { height: 300px; } }
+.product-card .official-product-image { top: auto; bottom: 6%; height: var(--h); }
+.related-media { --tall: 214px; align-items: end; padding-bottom: 20px; }
+.related-media img { height: var(--h); max-height: none; max-width: 90%; }
+.feature-media { --tall: 270px; align-items: flex-end; min-height: 310px; }
+.feature-media img { height: var(--h); max-height: none; }
+.shelf ul { --tall: clamp(230px, 27vw, 400px); }
+.shelf img { height: var(--h); margin-top: calc(var(--tall) - var(--h)); }
+@media (max-width: 760px) { .shelf ul { --tall: 218px; } }
+@media (max-width: 600px) { .related-media { --tall: 112px; padding-bottom: 9px; } }
+/* === true-size end === */
