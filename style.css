@@ -1604,7 +1604,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .art-defs { position: absolute; } .art-defs symbol { overflow: visible; }
 .home .site-header { margin-bottom: -84px; }
-.bath { --ch: max(270px, min(100svh - 268px, 43vw, 620px)); --cw: calc(var(--ch) * 2.12); --u: calc(var(--ch) * .00362); position: relative; min-height: max(100svh, 560px); padding: 100px 0 clamp(70px, 9vw, 130px); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center;
+.bath { --ch: max(270px, min(100svh - 268px, 43vw, 620px)); --cw: calc(var(--ch) * 2.12); --u: calc(var(--ch) * .00299); position: relative; min-height: max(100svh, 560px); padding: 100px 0 clamp(70px, 9vw, 130px); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center;
   background: radial-gradient(60% 55% at 50% 42%, #fff3ee8c, #0000 75%), radial-gradient(120% 100% at 50% 40%, #0000 55%, #4a122e8c), url("art/tile.webp") 50% 0 / 212px; }
 .bath-title { font-size: clamp(30px, 3.7vw, 58px); margin-bottom: clamp(16px, 2.4svh, 30px); }
 .cabinet { position: relative; width: var(--cw); height: var(--ch); padding: 14px; border-radius: 26px; background: linear-gradient(100deg, #f7f5f4, #d9d4d6 22%, #fbfaf9 48%, #cfc9cd 74%, #f1eeee); box-shadow: 0 50px 60px -26px #3a0a24b3, 0 8px 14px -4px #3a0a2480, inset 0 2px 2px #fff, inset 0 -3px 4px #6d5a664d; perspective: 1900px; perspective-origin: 50% 42%; }
@@ -1799,7 +1799,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 @media (max-width: 640px) { .buy { margin-bottom: 14px; } .buy[open] { grid-template-columns: minmax(0, 1fr); } .buy-art { min-height: 0; padding: 22px; } .buy-art .pick-art img:first-child { max-height: 21svh; } .buy-copy { padding: 24px 22px 22px; } .buy-opts { margin-top: 14px; } }
 
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
-  .bath { --cw: min(92vw, 50svh); --ch: calc(var(--cw) * 1.36); --u: calc(var(--ch) * .00169); }
+  .bath { --cw: min(92vw, 50svh); --ch: calc(var(--cw) * 1.36); --u: calc(var(--ch) * .00148); }
   .picks { grid-template-columns: repeat(24, 1fr); grid-template-rows: 1fr 1.18fr; }
   .picks li { grid-column: span 8; } .picks li:nth-child(4) { grid-column: 1 / span 11; } .picks li:nth-child(5) { grid-column: span 6; } .picks li:nth-child(6) { grid-column: span 7; }
   .pick::after { height: 40px; } .pick-art { margin-bottom: 35px; } .pick b { bottom: 6px; font-size: 13px; padding: 5px 7px; }
@@ -1922,7 +1922,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 :is([src*="/soniclair-cr409."]) { --mm: 232; }
 :is([src*="/cr220-tongue-copper."], [src*="/tongue-cleaner-loop."], [src*="/tongue-cleaner-rainbow."]) { --mm: 230; }
 :is([src*="/float-sonic-hd."]) { --mm: 226; }
-:is([src*="/float-flosser."]) { --mm: 205; }
+:is([src*="/float-flosser."]) { --mm: 275; }
 :is([src*="/cr325-sensiclair-f."]) { --mm: 187; }
 :is([src*="/cr320-sensiclair-enamel."]) { --mm: 186; }
 :is([src*="/brush-heads."]) { --mm: 172; }
