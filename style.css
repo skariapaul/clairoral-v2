@@ -1608,10 +1608,13 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 
 /* The sink */
 .home .site-header { margin-bottom: -84px; }
-.sink .shout { position: absolute; z-index: 1; left: 4vw; top: clamp(110px, 15svh, 170px); font-size: min(17.5vw, 35svh); line-height: .8; }
+/* The words get whatever height the top bar and the text below leave, so the two
+   never meet on a short laptop window. 1.62 is two lines at this line height. */
+.sink { --top: clamp(100px, 14svh, 170px); --foot: clamp(76px, 11svh, 130px); }
+.sink .shout { position: absolute; z-index: 1; left: 4vw; top: var(--top); font-size: min(17.5vw, 35svh, (max(100svh, 560px) - var(--top) - var(--foot) - 158px) / 1.62); line-height: .8; }
 .js .sink .shout { animation: plop 1s var(--ease) backwards; }
 @keyframes plop { from { opacity: 0; transform: translateY(50px) scale(.94); } }
-.sink-text { position: absolute; z-index: 3; left: 4.6vw; bottom: calc(62px + 5vw); max-width: 330px; }
+.sink-text { position: absolute; z-index: 3; left: 4.6vw; bottom: var(--foot); max-width: 330px; }
 .sink-text p { margin: 0 0 20px; font-size: 18px; line-height: 1.45; font-weight: 600; }
 .floats { position: absolute; inset: 0; z-index: 2; }
 .floats img { position: absolute; width: auto; height: var(--h); translate: var(--dx, 0) var(--dy, 0); rotate: var(--r); filter: drop-shadow(-26px 40px 14px #0a4a6e66); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; animation: bob 6s ease-in-out infinite alternate; }
@@ -1758,6 +1761,9 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
   .ask-inner > p { font-size: 17px; }
   .dock { bottom: 16px; }
 }
+/* Tighter windows: packs step clear of the words. */
+@media (min-aspect-ratio: 1/1) and (max-width: 1240px) { .f5 { left: 43%; } }
+@media (max-width: 760px) and (max-height: 720px) and (max-aspect-ratio: 1/1) { .f1 { --h: 25svh; top: 39%; } .f2 { --h: 23svh; top: 39%; } .f3 { --h: 30svh; top: 34%; } .f4 { --h: 18svh; top: 31%; } }
 @media (prefers-reduced-motion: reduce) {
   .js .scene { height: auto; margin-bottom: 0; } .js .scene > .screen { position: relative; }
   .js .pack { height: auto; }
