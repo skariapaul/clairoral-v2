@@ -340,13 +340,13 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
 
-    var showSuccess = function (eyebrow, title, copy) {
+    var showSuccess = function (eyebrow, title, copy, keep) {
       success.querySelector('[data-success-eyebrow]').textContent = eyebrow;
       success.querySelector('[data-success-title]').innerHTML = title;
       success.querySelector('[data-success-copy]').textContent = copy;
       panel.hidden = true;
       success.hidden = false;
-      form.reset();
+      if (!keep) form.reset();
     };
 
     // Fallback for a missing form id or a failed post: hand the filled-in
@@ -370,7 +370,8 @@
       showSuccess(
         'Over to your mail app',
         'Nearly<br><em>there.</em>',
-        'Your message is waiting in a new email, filled in and addressed. Press send there and it reaches us.'
+        'Your message is waiting in a new email, filled in and addressed. Press send there and it reaches us. No email app? Write to mail@pharmascient.com. Your message is still in the form.',
+        true
       );
     };
 
@@ -384,6 +385,14 @@
         errorNote.hidden = false;
         (!f.name.value.trim() ? f.name
           : !f.email.value.trim() ? f.email : f.query).focus();
+        return;
+      }
+      // The form is novalidate, so the browser will not catch a mistyped address.
+      // Without this an enquiry arrives that nobody can answer.
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(f.email.value.trim())) {
+        errorNote.textContent = 'Please check your email address, so we can write back.';
+        errorNote.hidden = false;
+        f.email.focus();
         return;
       }
       errorNote.hidden = true;
@@ -736,14 +745,17 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         c.addEventListener('click', pop);
       },
       pump: function (a, s, p) {
-        a.innerHTML = '<div class="side"><span class="blob">' + img('paste-' + p.pump) + '</span>' + img('brush-' + (p.brush || p.pump)) + '</div><i class="drop"></i>' + bottle(p, isSerum(p) ? 128 : 150, 9);
+        var son = p.brush === 'sonic'; a.innerHTML = '<div class="side' + (son ? ' whole' : '') + '"><span class="blob">' + img('paste-' + p.pump) + '</span>' + img('brush-' + (p.brush || p.pump)) + '</div><i class="drop"></i>' + bottle(p, isSerum(p) ? 128 : 150, 9);
         var b = $('.bottle', a), side = $('.side', a), blob = $('.blob', a), drop = $('.drop', a), n = 0, busy = false;
         $('.capimg', b).remove();
         var serum = p.pump === 'serum', nx = serum ? .24 : .115, ny = serum ? .075 : .066;
         var lay = function () {
           var W = a.clientWidth, H = a.clientHeight, bh = H * (serum ? 1.28 : 1.5), bw = bh * (serum ? 444 / 1425 : 321 / 1545);
-          var left = W * (W < 560 ? .62 : .66), x = left - bw / 2 + bw * nx - 10, y = H * .09 + bh * ny, w = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches ? W * 1.05 : Math.min(W * .64, 600);
-          b.style.left = left + 'px'; side.style.cssText = 'width:' + w + 'px;height:' + w * 200 / 966 + 'px;left:' + (x - w * .845) + 'px;top:' + (y + H * .2) + 'px';
+          var left = W * (W < 560 ? .62 : .66), x = left - bw / 2 + bw * nx - 10, y = H * .09 + bh * ny, w = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches ? W * 1.05 : Math.min(W * .64, Math.max(600, H * .66));
+          b.style.left = left + 'px'; var tall = 200 / 966, tip = .845;
+          // The sonic brush is drawn whole, handle and all, so it is longer and leans.
+          if (son) { w *= W < 560 ? 1.32 : 1.42; tall = 370 / 3310; tip = .942; }
+          side.style.cssText = 'width:' + w + 'px;height:' + w * tall + 'px;left:' + (x - w * tip) + 'px;top:' + (y + H * .2) + 'px';
           drop.style.left = x + 'px'; drop.style.top = y + 'px'; drop.style.setProperty('--fall', H * .2 + w * .02 + 'px');
         };
         lay(); new ResizeObserver(lay).observe(a);
@@ -882,7 +894,8 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       for (var r = 0; r < 2; r++) for (var i = 0; i < 9; i++) { var u = (i - 4) / 4; spots.push({ x: .5 + u * (r ? .09 : .13), y: r ? .735 - u * u * .025 : .68 - u * u * .02, n: 0 }); }
       total = spots.length * 5;
       var fit = function () { W = z.clientWidth; H = z.clientHeight; [[c, g], [bed, bg], [top, tg], [film, fg]].forEach(function (k) { k[0].width = W * D; k[0].height = H * D; k[1].setTransform(D, 0, 0, D, 0, 0); }); if (lx === null) place(W * .8, H * .86); paint(0); };
-      var place = function (nx, ny) { x = nx; y = ny; tool.style.transform = jet ? 'translate(' + (x - H * .06) + 'px,' + y + 'px) rotate(-10deg)' : 'translate(' + x + 'px,' + y + 'px) rotate(-38deg) translate(-50%,-15%)'; };
+      var whole = !jet && p.brush === 'sonic'; if (whole) tool.classList.add('whole');
+      var place = function (nx, ny) { x = nx; y = ny; tool.style.transform = jet ? 'translate(' + (x - H * .06) + 'px,' + y + 'px) rotate(-10deg)' : 'translate(' + x + 'px,' + y + 'px) ' + (whole ? 'rotate(-48deg) translate(-50%,-5.6%)' : 'rotate(-38deg) translate(-50%,-15%)'); };
       // Foam is one body with a surface: soft dabs build its shape, lather fills it,
       // and each dab leaves a little light above and shade below. Dabs are drawn
       // live while they swell, then stamped down, so a mouthful stays cheap.
