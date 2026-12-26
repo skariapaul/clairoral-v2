@@ -666,6 +666,11 @@
     // The phone buzzes along with the two products that buzz. Android browsers do
     // this; iPhones have no vibration for web pages, so there it is simply silent.
     var buzz = function (p) { if (!still && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
+    // iPhones have no vibrate(). What they do have is a switch that ticks when a
+    // finger flips it, so an invisible one lies under the finger: one tick per tap
+    // on a power button, and a run of ticks while brushing. Does nothing elsewhere.
+    /* ios-haptics v3.4.0, tijn.dev. MIT License, Copyright (c) 2025 tijn. */
+    var TICK = (function () { function e(){return typeof navigator>`u`?!1:/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform===`MacIntel`&&navigator.maxTouchPoints>1}function t(t){return!!t&&typeof window<`u`&&e()}function n(){let e=document.createElement(`input`);return e.type=`checkbox`,e.setAttribute(`switch`,``),e.style.position=`absolute`,e.style.margin=`0`,e.addEventListener(`click`,e=>e.stopPropagation()),e}function r(e,t,n){let r=e.style.position,i=getComputedStyle(e).position===`static`;return i&&(e.style.position=`relative`),t.setAttribute(`aria-hidden`,`true`),t.style.position=`absolute`,t.style.inset=`0`,t.append(n),e.append(t),()=>{t.remove(),i&&e.style.position===`relative`&&(e.style.position=r)}}const i=new WeakMap;function a(){}function o(e){if(!t(e))return{trigger:a,destroy:a};let o=i.get(e);if(o)return o;let s=n();if(!(`switch`in s)||s.switch!==!0)return{trigger:a,destroy:a};let c=document.createElement(`div`);c.setAttribute(`data-haptic-drag`,``),Object.assign(c.style,{overflow:`clip`,pointerEvents:`none`,opacity:`0.01`}),s.tabIndex=-1,Object.assign(s.style,{top:`0`,left:`-14%`,width:`400%`,height:`100%`,direction:`ltr`,pointerEvents:`auto`,touchAction:`none`});let l=r(e,c,s),u=new AbortController,{signal:d}=u,f,p=0,m=!1,h=!1,g,_=0;function v(e){m=e,s.style.left=e?`-286%`:`-14%`}function y(){f?.abort(),f=void 0,window.clearTimeout(g),g=void 0}function b(e){if(!e.isTrusted||e.touches.length!==1)return;y(),cancelAnimationFrame(_),s.removeAttribute(`switch`),s.setAttribute(`switch`,``),v(s.checked),p=performance.now(),h=!1,f=new AbortController;let t={signal:f.signal,capture:!0,passive:!0};document.addEventListener(`touchstart`,y,t),document.addEventListener(`visibilitychange`,y,t),window.addEventListener(`blur`,y,t)}function x(){g=void 0,f&&(v(!m),s.getBoundingClientRect(),h=!0)}function S(){if(!f||g!==void 0)return;let e=225-(performance.now()-p);e>0?g=window.setTimeout(x,e):x()}function C(e){(!f||!h||e.type===`touchcancel`||e.touches.length)&&(e.cancelable&&e.preventDefault(),s.removeAttribute(`switch`)),y(),cancelAnimationFrame(_),_=requestAnimationFrame(()=>{s.setAttribute(`switch`,``),v(s.checked)})}s.addEventListener(`touchstart`,b,{passive:!0,signal:d}),s.addEventListener(`touchend`,C,{passive:!1,signal:d}),s.addEventListener(`touchcancel`,C,{passive:!1,signal:d});let w={trigger:S,destroy(){d.aborted||(u.abort(),y(),cancelAnimationFrame(_),l(),i.delete(e))}};return i.set(e,w),w}function s(e){if(!t(e)||e.querySelector(`:scope > [data-haptic-trigger]`))return;let i=document.createElement(`label`);i.setAttribute(`data-haptic-trigger`,``),i.style.touchAction=`manipulation`,i.style.setProperty(`-webkit-tap-highlight-color`,`transparent`);let a=n();Object.assign(a.style,{width:`1px`,height:`1px`,visibility:`hidden`}),r(e,i,a)} return { drag: o, tap: s }; })();
     var FOAM = new Image(); FOAM.src = ASSET.replace(/official\/$/, 'art/') + 'foam.webp';
     ['mint', 'peach', 'serum', 'sonic', 'night'].forEach(function (n) { new Image().src = ASSET + 'face-' + n + '.webp'; });
     var cur = 'mint', at = 0, slides = [], track, pips;
@@ -699,7 +704,7 @@
 
     /* Slides -------------------------------------------------------------------- */
     function build(id) {
-      shown[id] = false;
+      shown[id] = false; root.classList.remove('calm');
       cur = id; at = 0; var p = P[id];
       root.style.setProperty('--tint', p.tint); root.style.setProperty('--paste', p.paste);
       
@@ -722,7 +727,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       at = i; if (!first) buzz(0);
       slides.forEach(function (s, k) { s.classList.toggle('now', k === i); s.classList.toggle('past', k < i); s.inert = k !== i; });
       pips.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-      var s = slides[i], a = $('.act', s); a.innerHTML = ''; ACT[s.dataset.s](a, s, P[cur]);
+      var s = slides[i], a = $('.act', s); a.innerHTML = ''; ACT[s.dataset.s](a, s, P[cur]); if (!still) a.querySelectorAll('.dot, .pumpbtn').forEach(TICK.tap);
       if (!first) $('h2', s).focus({ preventScroll: true });
     }
     // Moves on only if this slide is still the one showing.
@@ -771,7 +776,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       },
       power: function (a, s) {
         a.innerHTML = '<div class="device" style="--ar:370/3310;--tilt:8deg">' + img('float-sonic-hd') + '<button type="button" class="dot" style="left:49.6%;top:67.6%;--dotc:#4aa8ee" aria-label="Turn the brush on"></button></div>';
-        $('.dot', a).addEventListener('click', function () { this.remove(); $('.device', a).classList.add('on'); $('.slide-text p', s).textContent = 'Bzzzzz.'; buzz(1200); next(s, 1300); });
+        $('.dot', a).addEventListener('click', function () { var d = this; d.style.visibility = 'hidden'; d.disabled = true; setTimeout(function () { d.remove(); }, 400); $('.device', a).classList.add('on'); $('.slide-text p', s).textContent = 'Bzzzzz.'; buzz(1200); next(s, 1300); });
       },
       fill: function (a, s) {
         a.innerHTML = '<div class="device" style="--ar:408/1500">' + img('float-flosser') + '<span class="water"><i></i></span><button type="button" class="tank" aria-label="Hold to fill the water tank"></button></div><span class="ml"><b>0</b><small> ml</small></span>';
@@ -787,7 +792,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         var d = $('.device', a), b = $('.dot', a), p = $('.slide-text p', s), n = 0; b.style.setProperty('--dotc', 'transparent');
         b.addEventListener('click', function () {
           if (!n++) { d.style.left = '62%'; d.style.top = '86%'; p.textContent = 'Good. Now press the power button.'; b.style.cssText = 'left:23%;top:36.6%;--dotc:#fff'; b.setAttribute('aria-label', 'Turn the flosser on'); }
-          else { b.remove(); d.classList.add('on'); p.textContent = 'Here we go.'; buzz(800); next(s, 900); }
+          else { b.style.visibility = 'hidden'; b.disabled = true; setTimeout(function () { b.remove(); }, 400); d.classList.add('on'); p.textContent = 'Here we go.'; buzz(800); next(s, 900); }
         });
       },
       brush: function (a, s, p) { scrub(a, s, p, false); },
@@ -871,7 +876,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
 
     /* The offer ------------------------------------------------------------------- */
     function offer(id) {
-      var o = SHOP[id], go = $('.buy-go', buy); shown[id] = true; buzz(0);
+      var o = SHOP[id], go = $('.buy-go', buy); shown[id] = true; buzz(0); root.classList.add('calm');
       buy.style.setProperty('--tint', P[id].tint);
       $('.buy-art', buy).innerHTML = '<span class="pick-art">' + $('[data-pick=' + id + '] .pick-art', cab).innerHTML + '</span>';
       $('#buy-name').textContent = o.n; $('.buy-what', buy).textContent = o.d;
@@ -930,7 +935,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         if (lx === null) { lx = nx; ly = ny; }
         var d = Math.hypot(nx - lx, ny - ly); place(nx, ny);
         // Topped up while the hand keeps moving, so it stops soon after the hand does.
-        if (hums && d > 1 && performance.now() - hum > 110) { hum = performance.now(); buzz(170); }
+        if (hums && d > 1 && performance.now() - hum > 110) { hum = performance.now(); buzz(170); if (tick) tick.trigger(); }
         if (d < W * .015) return; lx = nx; ly = ny;
         var on = Math.abs(nx / W - .5) < .22 && Math.abs(ny / H - .71) < .1, rad = W * (jet ? .058 : .062), k;
         if (on) for (k = 0; k < (jet ? 14 : 6); k++) {
@@ -943,9 +948,12 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         if (v > .93) finish();
       };
       var finish = function () {
-        if (!live) return; live = false; if (hums) buzz(0); meter.style.setProperty('--m', 1); $('.slide-text p', s).textContent = jet ? 'Splash.' : 'That’s foam. Rinse!';
+        if (!live) return; live = false; if (hums) buzz(0); if (tick) setTimeout(tick.destroy, 1500); meter.style.setProperty('--m', 1); $('.slide-text p', s).textContent = jet ? 'Splash.' : 'That’s foam. Rinse!';
         setTimeout(function () { z.classList.add('rinse'); }, still ? 0 : 650); next(s, 1700);
       };
+      var tick = hums && !still ? TICK.drag(z) : null;
+      // Fingers are followed by touch as well, in case the switch swallows pointer events.
+      if (tick) z.addEventListener('touchmove', function (e) { var b = z.getBoundingClientRect(), t = e.touches[0]; if (t) move((t.clientX - b.left) * W / b.width, (t.clientY - b.top) * H / b.height); }, { passive: true });
       z.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' && !e.buttons && e.pressure === 0) return; var b = z.getBoundingClientRect(); move((e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height); });
       z.addEventListener('pointerdown', function (e) { var b = z.getBoundingClientRect(); lx = null; move(e.clientX - b.left, e.clientY - b.top); });
       $('[data-auto]', s).addEventListener('click', function () {
