@@ -655,8 +655,8 @@
     };
     // Shopify, Singapore store. v = variant id, c = price shown.
     var CART = 'https://nzsi14-wf.myshopify.com/cart/', SHOP = {
-      mint: { n: 'SensiClair, breezy mint', d: 'The green one. 60 g pump.', o: [['51311928770715:1', 'S$10.90']] },
-      peach: { n: 'SensiClair F, icy peach', d: 'The pink one. 60 g pump.', o: [['51328874315931:1', 'S$9.30']] },
+      mint: { n: 'SensiClair, breezy\u00a0mint', d: 'The green one. 60 g pump.', o: [['51311928770715:1', 'S$10.90']] },
+      peach: { n: 'SensiClair\u00a0F, icy\u00a0peach', d: 'The pink one. 60 g pump.', o: [['51328874315931:1', 'S$9.30']] },
       serum: { n: 'Whitening Tooth Serum', d: 'The purple one. 30 ml pump.', o: [['51311510225051:1', 'S$29.90', 'Just the serum'], ['51311510225051:1,51311928148123:1', 'S$45', 'Serum + strips']] },
       strips: { n: 'Whitening Strips', d: 'Seven applications in a box.', o: [['51311928148123:1', 'S$19.90', 'Just the strips'], ['51311510225051:1,51311928148123:1', 'S$45', 'Strips + serum']] },
       sonic: { n: 'SoniClair 40000', d: 'Five modes, two-minute timer, USB-C.', o: [['51311928836251:1', 'S$59.50']] },
