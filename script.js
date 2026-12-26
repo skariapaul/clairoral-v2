@@ -796,16 +796,18 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         c.addEventListener('click', pop);
       },
       pump: function (a, s, p) {
-        var son = p.brush === 'sonic'; a.innerHTML = '<div class="side' + (son ? ' whole' : '') + '"><span class="blob">' + img('paste-' + p.pump) + '</span>' + img('brush-' + (p.brush || p.pump)) + '</div><i class="drop"></i>' + bottle(p, isSerum(p) ? 128 : 150, 9);
+        var son = p.brush === 'sonic'; a.innerHTML = '<div class="side' + (son ? ' whole' : ' hand') + '"><span class="blob">' + img('paste-' + p.pump) + '</span>' + img('brush-' + (p.brush || p.pump)) + '</div><i class="drop"></i>' + bottle(p, isSerum(p) ? 128 : 150, 9);
         var b = $('.bottle', a), side = $('.side', a), blob = $('.blob', a), drop = $('.drop', a), n = 0, busy = false;
         $('.capimg', b).remove();
         var serum = p.pump === 'serum', nx = serum ? .24 : .115, ny = serum ? .075 : .066;
         var lay = function () {
           var W = a.clientWidth, H = a.clientHeight, bh = H * (serum ? 1.28 : 1.5), bw = bh * (serum ? 444 / 1425 : 321 / 1545);
-          var left = W * (W < 560 ? .62 : .66), x = left - bw / 2 + bw * nx - 10, y = H * .09 + bh * ny, w = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches ? W * 1.05 : Math.min(W * .64, Math.max(600, H * .66));
-          b.style.left = left + 'px'; var tall = 200 / 966, tip = .845;
+          var left = W * (W < 560 ? son ? .62 : .7 : .66), x = left - bw / 2 + bw * nx - 10, y = H * .09 + bh * ny, w = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches ? W * 1.05 : Math.min(W * .64, Math.max(600, H * .66));
+          b.style.left = left + 'px'; var tall = 190 / 1163, tip = .913, slim = matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches;
           // The sonic brush is drawn whole, handle and all, so it is longer and leans.
           if (son) { w *= W < 560 ? 1.32 : 1.42; tall = 370 / 3310; tip = .942; }
+          // A hand brush leans just enough for its whole handle to fit beside the bottle.
+          else { w = slim ? (x - 14) / .8 / tip : Math.min(W * .86, Math.max(640, H * .95)); }
           side.style.cssText = 'width:' + w + 'px;height:' + w * tall + 'px;left:' + (x - w * tip) + 'px;top:' + (y + H * .2) + 'px';
           drop.style.left = x + 'px'; drop.style.top = y + 'px'; drop.style.setProperty('--fall', H * .2 + w * .02 + 'px');
         };
@@ -944,9 +946,16 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       var bed = document.createElement('canvas'), top = document.createElement('canvas'), film = document.createElement('canvas'), fg = film.getContext('2d'), bg = bed.getContext('2d'), tg = top.getContext('2d'), made = 0, skin = null, foam = [], drops = [], spots = [], x = 0, y = 0, lx = null, ly, live = true, going = false, hums = jet || cur === 'sonic', hum = 0, total;
       for (var r = 0; r < 2; r++) for (var i = 0; i < 9; i++) { var u = (i - 4) / 4; spots.push({ x: .5 + u * (r ? .09 : .13), y: r ? .735 - u * u * .025 : .68 - u * u * .02, n: 0 }); }
       total = spots.length * 5;
-      var fit = function () { W = z.clientWidth; H = z.clientHeight; [[c, g], [bed, bg], [top, tg], [film, fg]].forEach(function (k) { k[0].width = W * D; k[0].height = H * D; k[1].setTransform(D, 0, 0, D, 0, 0); }); if (lx === null) place(W * .8, H * .86); paint(0); };
+      var fit = function () { W = z.clientWidth; H = z.clientHeight; [[c, g], [bed, bg], [top, tg], [film, fg]].forEach(function (k) { k[0].width = W * D; k[0].height = H * D; k[1].setTransform(D, 0, 0, D, 0, 0); }); if (lx === null) hand ? place(W * (W < 560 ? .62 : .42), H * .93) : place(W * .8, H * .86); paint(0); };
       var whole = !jet && p.brush === 'sonic'; if (whole) tool.classList.add('whole');
-      var place = function (nx, ny) { x = nx; y = ny; tool.style.transform = jet ? 'translate(' + (x - H * .06) + 'px,' + y + 'px) rotate(-10deg)' : 'translate(' + x + 'px,' + y + 'px) ' + (whole ? 'rotate(-48deg) translate(-50%,-5.6%)' : 'rotate(-38deg) translate(-50%,-15%)'); };
+      // The hand brush swings as it moves, so its whole handle stays on the slide.
+      var hand = !jet && !whole; if (hand) tool.classList.add('hand');
+      var lean = function (nx, ny) {
+        var b = z.getBoundingClientRect(), o = s.getBoundingClientRect(), k = W / (b.width || 1), L = tool.offsetHeight * .92, far = (o.right - b.left) * k - nx - W * .03, low = (o.bottom - b.top) * k - ny - H * .12;
+        var most = Math.asin(Math.max(0, Math.min(1, far / L))) * 57.3, least = Math.acos(Math.max(0, Math.min(1, low / L))) * 57.3;
+        return least > most ? (least + most) / 2 : Math.max(least, Math.min(most, 42));
+      };
+      var place = function (nx, ny) { x = nx; y = ny; tool.style.transform = hand ? 'translate(' + x + 'px,' + y + 'px) rotate(' + -lean(x, y).toFixed(1) + 'deg) translate(-50%,-8.8%)' : jet ? 'translate(' + (x - H * .06) + 'px,' + y + 'px) rotate(-10deg)' : 'translate(' + x + 'px,' + y + 'px) ' + (whole ? 'rotate(-48deg) translate(-50%,-5.6%)' : 'rotate(-38deg) translate(-50%,-15%)'); };
       // Foam is one body with a surface: soft dabs build its shape, lather fills it,
       // and each dab leaves a little light above and shade below. Dabs are drawn
       // live while they swell, then stamped down, so a mouthful stays cheap.

@@ -1707,6 +1707,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .blob { position: absolute; left: 72.2%; width: 24.6%; bottom: 82%; transform-origin: 50% 100%; scale: 0; transition: scale .5s cubic-bezier(.3, 1.35, .5, 1); }
 .side .blob img { height: auto; }
 .side.whole { rotate: -22deg; transform-origin: 94.2% 24%; } .side.whole .blob { left: 88.9%; width: 10.8%; bottom: 75%; }
+.side.hand { rotate: -14deg; transform-origin: 91.3% 6%; } .side.hand .blob { left: 84.4%; width: 13.6%; bottom: 93%; }
 .blob.one { scale: .62; } .blob.two { scale: 1; }
 .drop { position: absolute; z-index: 2; width: 22px; height: 34px; margin-left: -11px; border-radius: 50%; background: var(--paste); opacity: 0; }
 .drop.go { animation: drop .38s ease-in; }
@@ -1725,6 +1726,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .tool { position: absolute; z-index: 3; left: 0; top: 0; pointer-events: none; will-change: transform; transition: opacity .4s; }
 .tool svg, .tool img { display: block; height: 100%; width: auto; }
 .tool { filter: drop-shadow(-12px 16px 10px #1c0f1e73); } .tool.brush { height: 94%; aspect-ratio: 160 / 646; transform-origin: 0 0; }
+.tool.brush.hand { height: 112%; aspect-ratio: 128 / 1163; }
 .tool.brush.whole { height: 172%; aspect-ratio: 370 / 3310; }
 .rinse .tool { opacity: 0; }
 .tool.buzz > * { animation: buzz .09s linear infinite; }
@@ -1829,7 +1831,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
   .mirror { width: min(94%, 60svh, max(220px, (100svh - 400px) * 1.42)); top: 46%; } .slide-done .mirror { width: min(94%, 60svh, max(210px, (100svh - 480px) * 1.42)); }
   .slide-done .act { top: 380px; } .slide-stick .mirror { top: 38%; width: min(90%, 54svh, max(210px, (100svh - 470px) * 1.42)); } .act button.loose { bottom: 5%; } .act button.loose + .loose { bottom: 6%; }
   .pips { left: 20px; bottom: 92px; }
-  .device { height: 98%; } .pop-word { left: 66%; } .side.whole { rotate: -34deg; }
+  .device { height: 98%; } .pop-word { left: 66%; } .side.whole { rotate: -34deg; } .side.hand { rotate: -38deg; }
   .burst i { transform: rotate(calc(var(--k) * 30deg - 90deg)) translateY(-70px) scaleY(.2); height: 30px; } .popped .burst i { transform: rotate(calc(var(--k) * 30deg - 90deg)) translateY(-108px); }
 }
 @media (max-width: 380px) { .bath-title { font-size: clamp(22px, 7.2vw, 26px); } }
