@@ -791,8 +791,8 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         var n = 0; $$('button', a).forEach(function (b) { b.addEventListener('click', function () { if (b.classList.contains('off')) return; b.classList.add('off'); n++; $('.slide-text p', s).textContent = n > 1 ? 'Sticky fingers.' : 'And the other one.'; if (n > 1) next(s, 900); }); });
       },
       stick: function (a, s) {
-        a.innerHTML = mirror('<div class="mouth">' + worn('') + '</div>') + '<button type="button" class="loose" aria-label="Stick the straight strip on the top teeth">' + img('strip-top') + '</button><button type="button" class="loose" aria-label="Stick the shaped strip on the bottom teeth">' + img('strip-low') + '</button>';
-        var w = $$('.worn path', a), n = 0, zone = $('.mirror', a);
+        a.innerHTML = mirror(worn('')) + '<button type="button" class="loose" aria-label="Stick the straight strip on the top teeth">' + img('strip-top') + '</button><button type="button" class="loose" aria-label="Stick the shaped strip on the bottom teeth">' + img('strip-low') + '</button>';
+        var w = $$('.worn img', a), n = 0, zone = $('.mirror', a);
         $$('.loose', a).forEach(function (b, i) {
           var g = null, moved = false, on = function () { if (b.classList.contains('stuck')) return; b.classList.add('stuck'); w[i].classList.add('on'); n++; $('.slide-text p', s).textContent = n > 1 ? 'Smooth them down. Perfect.' : 'One more to go.'; if (n > 1) next(s, 1300); };
           b.addEventListener('pointerdown', function (e) { g = [e.clientX, e.clientY]; moved = false; b.setPointerCapture(e.pointerId); });
@@ -811,7 +811,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
 
     function face(n, c) { return '<img class="face ' + (c || '') + '" src="' + ASSET + 'face-' + n + '.webp" alt="" draggable="false">'; }
     function mirror(x, f) { return '<div class="mirror">' + (f || face('smile')) + x + '</div>'; }
-    function worn(c) { return '<svg class="worn" viewBox="0 0 1000 620" aria-hidden="true"><g clip-path="url(#mouth-in)" fill="url(#film)" stroke="#6f66e6" stroke-width="2"><path class="' + c + '" d="M212 212Q500 186 788 212L796 288Q500 342 204 288Z"/><path class="' + c + '" d="M262 330q18 6 26 24 40-10 60 6 152 26 304 0 20-16 60-6 8-18 26-24l-34 74Q500 470 296 404Z"/></g></svg>'; }
+    function worn(c) { return '<div class="worn">' + ['top', 'low'].map(function (k) { return '<img class="' + c + '" src="' + ASSET + 'worn-' + k + '.webp" alt="" draggable="false">'; }).join('') + '</div>'; }
     var END = {
       // Warm breath on the glass, and a finger to write in it.
       mint: function (a) {
@@ -836,13 +836,13 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       },
       // Half an hour in two seconds, strips off, picture taken.
       strips: function (a, s) {
-        a.innerHTML = mirror('<div class="mouth">' + worn('on') + '</div><i class="flash"></i>') + '<span class="clock"><b>30:00</b></span><span class="snap"><div>' + face('smile') + '</div><b>#clairoral</b></span>';
+        a.innerHTML = mirror(worn('on') + '<i class="flash"></i>') + '<span class="clock"><b>30:00</b></span><span class="snap"><div>' + face('smile') + '</div><b>#clairoral</b></span>';
         var c = $('.clock', a), b = $('b', c), t0 = performance.now(), p = $('.slide-text p', s), last = p.textContent; p.textContent = 'Thirty minutes. We’ll skip ahead.';
         (function run(ts) {
           if (!c.isConnected) return; var k = Math.min(1, Math.max(0, ts - t0 - 500) / (still ? 1 : 2200)), left = Math.round((1 - k) * 1800);
           c.style.setProperty('--t', 1 - k); b.textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
           if (k < 1) return requestAnimationFrame(run);
-          c.classList.add('gone'); $$('.worn path', a).forEach(function (x, i) { setTimeout(function () { x.classList.add('fall'); }, i * 220); });
+          c.classList.add('gone'); $$('.worn img', a).forEach(function (x, i) { setTimeout(function () { x.classList.add('fall'); }, i * 220); });
           setTimeout(function () { $('.flash', a).classList.add('go'); $('.snap', a).classList.add('go'); p.textContent = last; }, 1150);
         })(t0);
       }
@@ -870,7 +870,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       tool.className = 'tool ' + (jet ? 'jet' : 'brush') + (cur === 'sonic' || jet ? ' buzz' : '');
       tool.innerHTML = jet ? img('float-flosser') : img('tool-' + (p.brush || p.pump)); if (jet) tool.style.height = '120%'; z.append(tool);
       var bed = document.createElement('canvas'), top = document.createElement('canvas'), film = document.createElement('canvas'), fg = film.getContext('2d'), bg = bed.getContext('2d'), tg = top.getContext('2d'), made = 0, skin = null, foam = [], drops = [], spots = [], x = 0, y = 0, lx = null, ly, live = true, going = false, hums = jet || cur === 'sonic', hum = 0, total;
-      for (var r = 0; r < 2; r++) for (var i = 0; i < 9; i++) { var u = (i - 4) / 4; spots.push({ x: .5 + u * .29, y: (r ? .60 : .42) - u * u * .055, n: 0 }); }
+      for (var r = 0; r < 2; r++) for (var i = 0; i < 9; i++) { var u = (i - 4) / 4; spots.push({ x: .5 + u * (r ? .20 : .25), y: r ? .645 - u * u * .09 : .495 - u * u * .07, n: 0 }); }
       total = spots.length * 5;
       var fit = function () { W = z.clientWidth; H = z.clientHeight; [[c, g], [bed, bg], [top, tg], [film, fg]].forEach(function (k) { k[0].width = W * D; k[0].height = H * D; k[1].setTransform(D, 0, 0, D, 0, 0); }); if (lx === null) place(W * .8, H * .86); paint(0); };
       var place = function (nx, ny) { x = nx; y = ny; tool.style.transform = jet ? 'translate(' + (x - H * .06) + 'px,' + y + 'px) rotate(-10deg)' : 'translate(' + x + 'px,' + y + 'px) rotate(-38deg) translate(-50%,-15%)'; };
@@ -910,7 +910,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         // Topped up while the hand keeps moving, so it stops soon after the hand does.
         if (hums && d > 1 && performance.now() - hum > 110) { hum = performance.now(); buzz(170); }
         if (d < W * .022) return; lx = nx; ly = ny;
-        var on = Math.abs(nx / W - .5) < .42 && Math.abs(ny / H - .5) < .32, rad = W * (jet ? .08 : .085), k;
+        var on = Math.abs(nx / W - .5) < .42 && Math.abs(ny / H - .54) < .3, rad = W * (jet ? .08 : .085), k;
         if (on) for (k = 0; k < (jet ? 14 : 6); k++) {
           if (jet) drops.push({ x: nx, y: ny, vx: (Math.random() - .5) * 13, vy: -1 - Math.random() * 8, r: .5 + Math.random() * Math.random() * W * .004, life: k ? 45 : 16, c: k % 3 ? '#ffffff8c' : '#d3efff80', m: k ? 0 : W * .035 });
           else if (made < 900) { made++; var lay = k < 3; foam.push({ bed: lay, x: nx + (Math.random() - .5) * W * .17, y: ny + (Math.random() - .5) * W * .125, r: W * (lay ? .036 + Math.random() * .026 : .006 + Math.random() * .016), at: performance.now() }); }
@@ -928,7 +928,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       z.addEventListener('pointerdown', function (e) { var b = z.getBoundingClientRect(); lx = null; move(e.clientX - b.left, e.clientY - b.top); });
       $('[data-auto]', s).addEventListener('click', function () {
         this.disabled = true; var t0 = performance.now();
-        (function run(ts) { if (!live || !s.isConnected || slides[at] !== s) return; var k = (ts - t0) / 2600, row = k % 1 < .5 ? .44 : .6; if (k > 4) return finish(); move(W * (.5 + .32 * Math.sin(k * 14)), H * (row + .05 * Math.cos(k * 31))); requestAnimationFrame(run); })(t0);
+        (function run(ts) { if (!live || !s.isConnected || slides[at] !== s) return; var k = (ts - t0) / 2600, row = k % 1 < .5 ? .49 : .635, u = Math.sin(k * 14); if (k > 4) return finish(); move(W * (.5 + .27 * u), H * (row - .08 * u * u + .035 * Math.cos(k * 31))); requestAnimationFrame(run); })(t0);
       });
       fit(); new ResizeObserver(function () { if (z.clientWidth !== W || z.clientHeight !== H) fit(); }).observe(z);
     }
