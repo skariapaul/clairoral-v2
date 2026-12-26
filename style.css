@@ -1769,6 +1769,22 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
   .js .pack { height: auto; }
   .floats img, .js .sink .shout { animation: none; }
 }
+/* --- Datasheet on the device pages ------------------------------------------ */
+.sheet-link { margin: 20px 0 26px; }
+.datasheet { padding: clamp(50px, 7vw, 110px) 0 clamp(50px, 7vw, 100px); scroll-margin-top: 90px; }
+.datasheet .shout { font-size: clamp(40px, 6.8vw, 104px); }
+.sheet-stats { list-style: none; margin: clamp(26px, 3.4vw, 50px) 0 0; padding: clamp(26px, 3vw, 46px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px clamp(20px, 2.6vw, 44px); border-radius: 28px; color: var(--ink); }
+.sheet-stats strong { display: block; font-stretch: 125%; font-weight: 850; font-size: clamp(28px, 2.9vw, 46px); letter-spacing: -.035em; line-height: 1; text-wrap: balance; }
+.sheet-stats span { display: block; margin-top: 12px; font-size: 16px; font-weight: 600; line-height: 1.35; max-width: 15em; }
+.sheet-stats li { display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet-stats li span { min-height: 2.7em; }
+.sheet-rows { margin: clamp(22px, 3vw, 44px) 0 0; columns: 2; column-gap: clamp(30px, 5vw, 84px); }
+.sheet-rows > div { break-inside: avoid; display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr); gap: 18px; padding: 15px 0; border-bottom: 1px solid #220a4d26; font-size: 16px; line-height: 1.4; }
+.sheet-rows dt { color: var(--soft); } .sheet-rows dd { margin: 0; font-weight: 650; }
+.sheet-rows a { color: inherit; text-underline-offset: 4px; }
+.sheet-note { margin: 26px 0 0; font-size: 15px; line-height: 1.5; color: var(--soft); max-width: 46em; }
+@media (max-width: 900px) { .sheet-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .sheet-rows { columns: 1; } .sheet-rows > div { grid-template-columns: 8em minmax(0, 1fr); gap: 14px; } .sheet-stats { border-radius: 22px; padding: 24px 20px; } .sheet-stats strong { font-size: 27px; } }
 /* === true-size start === */
 /* --- True to size -----------------------------------------------------------
    Every pack is drawn to one scale. --mm is how tall the whole picture stands in
@@ -1776,13 +1792,13 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
    Measured from the Dec 2026 desk photos: flosser 260, sonic box 232, CR210 card
    230, CR124 card 253, SensiClair F carton 179, serum carton 146, brush-head
    pack 164. The rest are worked out from packs in the same format. */
-:is([src*="/waterflosser."]) { --mm: 272; }
+:is([src*="/waterflosser-cr503."]) { --mm: 268; }
 :is([src*="/cr180-toothbrush."], [src*="/cr150-toothbrush."], [src*="/cr120-toothbrush."], [src*="/cr110-toothbrush."], [src*="/cr124-ortho-set."], [src*="/cr124-ortho-purple."], [src*="/cr242-tongue-brush."]) { --mm: 264; }
-:is([src*="/soniclair-40000."]) { --mm: 263; }
 :is([src*="/cr210-tongue-steel."]) { --mm: 240; }
-:is([src*="/cr409-brush."]) { --mm: 231; }
+:is([src*="/soniclair-cr409."]) { --mm: 232; }
 :is([src*="/cr220-tongue-copper."], [src*="/tongue-cleaner-loop."], [src*="/tongue-cleaner-rainbow."]) { --mm: 230; }
 :is([src*="/float-sonic-hd."]) { --mm: 226; }
+:is([src*="/float-flosser."]) { --mm: 205; }
 :is([src*="/cr325-sensiclair-f."]) { --mm: 187; }
 :is([src*="/cr320-sensiclair-enamel."]) { --mm: 186; }
 :is([src*="/brush-heads."]) { --mm: 172; }

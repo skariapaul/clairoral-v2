@@ -62,9 +62,9 @@ CATEGORY = {'devices': 'Devices', 'whitening': 'Whitening', 'toothpaste': 'Tooth
 # Plain facts and jokes only: no efficacy, safety, ingredient or comparison
 # claims anywhere on the site (Dec 2026). Keep it that way when editing.
 LEDE = {
-    "cr409": "Five modes, a built-in timer and a charger. It buzzes. You do the rest.",
+    "cr409": "Five modes, a two-minute timer and USB-C charging. It buzzes. You do the rest.",
     "brush-heads": "Fresh heads for your SoniClair 40000. Two in a pack.",
-    "cr503": "A little jet of water you can take anywhere. Five modes, eight pressure levels, no cord.",
+    "cr503": "A little jet of water you can take anywhere. Five modes, eight pressure levels, a 300 ml tank and no cord.",
     "cr310": "It’s purple. Two pumps on the brush, then brush. Purple mint, in a 30 ml pump.",
     "cr311": "Seven applications in one very purple box.",
     "cr320": "The green one. Breezy mint, in a 60 g pump that stands up on its own.",
@@ -113,13 +113,13 @@ for p in products:
 SPECS = {
     "cr409": [
         "Five modes",
-        "Built-in timer",
-        "Rechargeable"
+        "Two-minute timer",
+        "USB-C charging"
     ],
     "cr503": [
-        "Five modes",
-        "Eight pressure levels",
-        "Cordless, rechargeable"
+        "Five modes, eight pressure levels",
+        "300 ml water tank",
+        "USB-C charging"
     ],
     "cr310": [
         "Purple mint flavour",
@@ -175,7 +175,7 @@ SPECS = {
     ],
     "brush-heads": [
         "Two per pack",
-        "Fits SoniClair 40000"
+        "Fits SoniClair 40000, model CR409"
     ],
     "cr180": [
         "Medium",
@@ -203,12 +203,57 @@ SPECS = {
 NO_SKU = {'tc-loop', 'pf-refill', 'interfloss', 'tc-rainbow'}
 
 
+# Datasheets, copied from the packs photographed in Dec 2026. Facts only: the
+# packs also carry efficacy lines, and those stay off the site.
+SHEETS = {
+    "cr409": {
+        "stats": [("Up to 40,000", "vibrations a minute"), ("5", "preset modes"),
+                  ("2 min", "timer, with a nudge every 30 seconds"), ("Up to 45 days", "of battery life")],
+        "rows": [("Model", "CR409"), ("Speed", "Up to 40,000 vibrations a minute"), ("Modes", "5 presets"),
+                 ("Timer", "2 minutes, with a pause reminder every 30 seconds"), ("Display", "Digital"),
+                 ("Battery", "Rechargeable Li-ion"), ("Battery life", "Up to 45 days"),
+                 ("Charging", "USB-C, 5 V, 1 A"), ("Water rating", "IPX7"),
+                 ("Use and store at", "5 to 40 °C"),
+                 ("Spare heads", '<a href="/products/replacement-brush-heads/">SoniClair brush heads, two per pack</a>')],
+        "note": "Figures are from the pack. Battery life depends on how you use it.",
+    },
+    "cr503": {
+        "stats": [("300 ml", "water tank"), ("8", "pressure levels, 10 to 110 PSI"),
+                  ("5", "modes"), ("Up to 40 days", "of battery life")],
+        "rows": [("Model", "CR503, black"), ("Modes", "Soft, Clean, Shoot, White and Custom"),
+                 ("Pressure", "8 levels, 10 to 110 PSI"), ("Water tank", "300 ml"),
+                 ("Nozzle", "Rotates 360°"), ("Timer", "2 minutes"),
+                 ("Controls", "2 buttons, with mode memory"), ("Display", "Digital, shows the charge"),
+                 ("Battery", "2,500 mAh Li-ion"), ("Battery life", "Up to 40 days"),
+                 ("Charging", "USB-C, 5 V, 1 A. About 6 hours"), ("Water rating", "IPX7"),
+                 ("Use and store at", "5 to 40 °C"),
+                 ("In the box", "Water flosser, 2 standard nozzles, USB-C cable, manual")],
+        "note": "Put the nozzle in your mouth before you switch it on. Your mirror will thank you. Figures are from the pack, and battery life depends on how you use it.",
+    },
+}
+
+
+def datasheet(p):
+    s = SHEETS.get(p['id'])
+    if not s:
+        return ''
+    stats = '\n'.join('    <li><strong>' + esc(a) + '</strong><span>' + esc(b) + '</span></li>' for a, b in s['stats'])
+    rows = '\n'.join('    <div><dt>' + esc(a) + '</dt><dd>' + (b if b.startswith('<a ') else esc(b)) + '</dd></div>'
+                     for a, b in s['rows'])
+    return ('\n<section class="datasheet section-shell" id="specs">\n  <h2 class="shout">Tech specs.</h2>\n'
+            '  <ul class="sheet-stats ' + p['tint'] + '">\n' + stats + '\n  </ul>\n'
+            '  <dl class="sheet-rows">\n' + rows + '\n  </dl>\n'
+            '  <p class="sheet-note">' + esc(s['note']) + '</p>\n</section>\n')
+
+
 def specs_list(p):
     parts = SPECS.get(p['id'], [])
     if not parts:
         return ''
     items = '\n'.join('        <li>' + esc(x) + '</li>' for x in parts)
-    return '      <ul class="product-specs">\n' + items + '\n      </ul>\n'
+    more = ('      <p class="sheet-link"><a class="text-link" href="#specs">All the tech specs</a></p>\n'
+            if p['id'] in SHEETS else '')
+    return '      <ul class="product-specs">\n' + items + '\n      </ul>\n' + more
 
 
 def gallery(p):
@@ -284,6 +329,8 @@ for p in products:
              'image': 'https://clairoral.com/' + p['img'],
              'brand': {'@type': 'Brand', 'name': 'Clair Oral Care'},
              'category': p['cat_label'],
+             **({'additionalProperty': [{'@type': 'PropertyValue', 'name': a, 'value': re.sub('<[^>]+>', '', b)}
+                                        for a, b in SHEETS[p['id']]['rows']]} if p['id'] in SHEETS else {}),
              'url': 'https://clairoral.com' + p['url']},
             {'@type': 'BreadcrumbList', 'itemListElement': [
                 {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://clairoral.com/'},
@@ -302,7 +349,7 @@ for p in products:
         name=esc(p['name']), alt=esc(p['alt']), code=esc(p['code']), cat_label=p['cat_label'],
         cat=p['category'], cat_lower=p['cat_label'].lower(), lede=esc(p['lede']),
         specs=specs_list(p), gallery=gallery(p), figcaption=figcaption(p),
-        related=related(p, products),
+        related=datasheet(p) + related(p, products),
         reviews='',        # customer reviews made claims for us; see _reviews.py
         tint=p['tint'], pid=p['id'],
         subject=subject)
