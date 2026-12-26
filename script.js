@@ -659,8 +659,8 @@
       peach: { n: 'SensiClair\u00a0F, icy\u00a0peach', d: 'The pink one. 60 g pump.', o: [['51328874315931:1', 'S$9.30']] },
       serum: { n: 'Whitening Tooth Serum', d: 'The purple one. 30 ml pump.', o: [['51311510225051:1', 'S$29.90', 'Just the serum'], ['51311510225051:1,51311928148123:1', 'S$45', 'Serum + strips']] },
       strips: { n: 'Whitening Strips', d: 'Seven applications in a box.', o: [['51311928148123:1', 'S$19.90', 'Just the strips'], ['51311510225051:1,51311928148123:1', 'S$45', 'Strips + serum']] },
-      sonic: { n: 'SoniClair 40000', d: 'Five modes, two-minute timer, USB-C.', o: [['51311928836251:1', 'S$59.50']] },
-      flosser: { n: 'Cordless Water Flosser', d: 'Five modes, 300 ml tank, USB-C.', o: [['51311928934555:1', 'S$98.80']] }
+      sonic: { n: 'SoniClair 40000', d: 'Five modes, two-minute timer, USB-C.', o: [['51311928836251:1', 'S$59.50']], specs: 'soniclair-40000-sonic-toothbrush' },
+      flosser: { n: 'Cordless Water Flosser', d: 'Five modes, 300 ml tank, USB-C.', o: [['51311928934555:1', 'S$98.80']], specs: 'cordless-water-flosser' }
     };
     var buy = $('.buy'), shown = {};
     // The phone buzzes along with the two products that buzz. Android browsers do
@@ -930,6 +930,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       $('.buy-art', buy).innerHTML = '<span class="pick-art">' + $('[data-pick=' + id + '] .pick-art', cab).innerHTML + '</span>';
       $('#buy-name').textContent = o.n; $('.buy-what', buy).textContent = o.d;
       $('.buy-opts', buy).innerHTML = o.o.length < 2 ? '<strong class="only">' + o.o[0][1] + '</strong>' : o.o.map(function (x, i) { return '<label><input type="radio" name="buy" value="' + x[0] + '"' + (i ? '' : ' checked') + '><span>' + x[2] + '</span><strong>' + x[1] + '</strong></label>'; }).join('');
+      var sp = $('.buy-specs', buy); sp.hidden = !o.specs; if (o.specs) sp.href = 'products/' + o.specs + '/#specs';
       go.href = CART + o.o[0][0];
       if (!buy.open) buy.showModal();
     }
