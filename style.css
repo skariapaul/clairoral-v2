@@ -1947,35 +1947,40 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
    Measured from the Dec 2026 desk photos: flosser 260, sonic box 232, CR210 card
    230, CR124 card 253, SensiClair F carton 179, serum carton 146, brush-head
    pack 164. The rest are worked out from packs in the same format. */
-:is([src*="/waterflosser-cr503."]) { --mm: 268; }
-:is([src*="/cr180-toothbrush."], [src*="/cr150-toothbrush."], [src*="/cr120-toothbrush."], [src*="/cr110-toothbrush."], [src*="/cr124-ortho-set."], [src*="/cr124-ortho-purple."], [src*="/cr242-tongue-brush."]) { --mm: 264; }
-:is([src*="/cr210-tongue-steel."]) { --mm: 240; }
-:is([src*="/soniclair-cr409."]) { --mm: 232; }
-:is([src*="/cr220-tongue-copper."], [src*="/tongue-cleaner-loop."], [src*="/tongue-cleaner-rainbow."]) { --mm: 230; }
-:is([src*="/float-sonic-hd."]) { --mm: 226; }
-:is([src*="/float-flosser."]) { --mm: 275; }
-:is([src*="/cr325-sensiclair-f."]) { --mm: 187; }
-:is([src*="/cr320-sensiclair-enamel."]) { --mm: 186; }
-:is([src*="/brush-heads."]) { --mm: 172; }
-:is([src*="/cr228-durafloss."]) { --mm: 161; }
-:is([src*="/cr090-flossmate."]) { --mm: 156; }
-:is([src*="/cr310-whitening-serum."]) { --mm: 152; }
-:is([src*="/pocketfloss-refill."], [src*="/interfloss."]) { --mm: 150; }
-:is([src*="/whitening-duo."]) { --mm: 141; }
-:is([src*="/cr259-orthowax."]) { --mm: 130; }
-:is([src*="/cr235-pocketfloss."]) { --mm: 104; }
-:is([src*="/cr311-whitening-strips."]) { --mm: 96; }
-:is([src*="/brush-heads-pair."]) { --mm: 82; }
-.product-card .official-product-image, .related-media img, .shelf img, .feature-media img { --h: calc(var(--tall) * var(--mm, 200) / 275); object-fit: contain; object-position: 50% 100%; }
-.product-visual { --tall: 91%; }
+:is([src*="/float-flosser."]) { --mm: 275; --fit: .88; --near: 1; }
+:is([src*="/waterflosser-cr503."]) { --mm: 268; --fit: .88; --near: .99; }
+:is([src*="/cr180-toothbrush."], [src*="/cr150-toothbrush."], [src*="/cr120-toothbrush."], [src*="/cr110-toothbrush."], [src*="/cr124-ortho-set."], [src*="/cr124-ortho-purple."], [src*="/cr242-tongue-brush."]) { --mm: 264; --fit: .88; --near: .98; }
+:is([src*="/cr210-tongue-steel."]) { --mm: 240; --fit: .88; --near: .93; }
+:is([src*="/soniclair-cr409."]) { --mm: 232; --fit: .88; --near: .91; }
+:is([src*="/cr220-tongue-copper."], [src*="/tongue-cleaner-loop."], [src*="/tongue-cleaner-rainbow."]) { --mm: 230; --fit: .88; --near: .91; }
+:is([src*="/float-sonic-hd."]) { --mm: 226; --fit: .88; --near: .90; }
+:is([src*="/cr325-sensiclair-f."]) { --mm: 187; --fit: .82; --near: .81; }
+:is([src*="/cr320-sensiclair-enamel."]) { --mm: 186; --fit: .84; --near: .81; }
+:is([src*="/brush-heads."]) { --mm: 172; --fit: .87; --near: .77; }
+:is([src*="/cr228-durafloss."]) { --mm: 161; --fit: .79; --near: .74; }
+:is([src*="/cr090-flossmate."]) { --mm: 156; --fit: .70; --near: .73; }
+:is([src*="/cr310-whitening-serum."]) { --mm: 152; --fit: .77; --near: .72; }
+:is([src*="/pocketfloss-refill."]) { --mm: 150; --fit: .81; --near: .72; }
+:is([src*="/interfloss."]) { --mm: 150; --fit: .79; --near: .72; }
+:is([src*="/whitening-duo."]) { --mm: 141; --fit: .61; --near: .69; }
+:is([src*="/cr259-orthowax."]) { --mm: 130; --fit: .78; --near: .66; }
+:is([src*="/cr235-pocketfloss."]) { --mm: 104; --fit: .78; --near: .59; }
+:is([src*="/cr311-whitening-strips."]) { --mm: 96; --fit: .51; --near: .56; }
+:is([src*="/brush-heads-pair."]) { --mm: 82; --fit: .88; --near: .51; }
+/* A tile holds one product, so there it fills the tile (--fit), whatever its real
+   size. The home shelf stands them side by side: small packs are brought up, but
+   the order of heights stays true (--near). Only the bathroom cabinet is to scale. */
+.product-card .official-product-image, .related-media img, .feature-media img { --h: calc(var(--tall) * var(--fit, .8)); object-fit: contain; object-position: 50% 50%; }
+.shelf img { --h: calc(var(--tall) * var(--near, .8)); object-fit: contain; object-position: 50% 100%; }
+.product-visual { --tall: 100%; }
 @media (min-width: 601px) { .product-card .product-visual { height: 300px; } }
-.product-card .official-product-image { top: auto; bottom: 6%; height: var(--h); }
-.related-media { --tall: 214px; align-items: end; padding-bottom: 20px; }
-.related-media img { height: var(--h); max-height: none; max-width: 90%; }
-.feature-media { --tall: 270px; align-items: flex-end; min-height: 310px; }
-.feature-media img { height: var(--h); max-height: none; }
+.product-card .official-product-image { top: auto; bottom: calc(50% - var(--h) / 2); height: var(--h); }
+.related-media { --tall: 244px; align-items: center; }
+.related-media img { height: var(--h); max-height: none; max-width: 84%; }
+.feature-media { --tall: 296px; align-items: center; min-height: 310px; }
+.feature-media img { height: var(--h); max-height: none; max-width: 84%; }
 .shelf ul { --tall: clamp(230px, 27vw, 400px); }
 .shelf img { height: var(--h); margin-top: calc(var(--tall) - var(--h)); }
 @media (max-width: 760px) { .shelf ul { --tall: 218px; } }
-@media (max-width: 600px) { .related-media { --tall: 112px; padding-bottom: 9px; } }
+@media (max-width: 600px) { .related-media { --tall: 122px; } }
 /* === true-size end === */
