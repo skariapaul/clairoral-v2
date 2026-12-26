@@ -1607,7 +1607,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .bath { --ch: max(270px, min(100svh - 268px, 43vw, 620px)); --cw: calc(var(--ch) * 2.12); --u: calc(var(--ch) * .00299); position: relative; min-height: max(100svh, 560px); padding: 100px 0 clamp(70px, 9vw, 130px); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center;
   background: radial-gradient(60% 55% at 50% 42%, #fff3ee8c, #0000 75%), radial-gradient(120% 100% at 50% 40%, #0000 55%, #4a122e8c), url("art/tile.webp") 50% 0 / 212px; }
 .bath-title { font-size: clamp(30px, 3.7vw, 58px); margin-bottom: clamp(16px, 2.4svh, 30px); }
-.cabinet { position: relative; width: var(--cw); height: var(--ch); padding: 14px; border-radius: 26px; background: linear-gradient(100deg, #f7f5f4, #d9d4d6 22%, #fbfaf9 48%, #cfc9cd 74%, #f1eeee); box-shadow: 0 50px 60px -26px #3a0a24b3, 0 8px 14px -4px #3a0a2480, inset 0 2px 2px #fff, inset 0 -3px 4px #6d5a664d; perspective: 1900px; perspective-origin: 50% 42%; }
+.cabinet { position: relative; width: var(--cw); height: var(--ch); padding: 14px; border-radius: 26px; background: #fff; box-shadow: 0 46px 60px -30px #8c1a4699, 0 0 0 1px #220a4d12; perspective: 1900px; perspective-origin: 50% 42%; }
 .cabinet-in { height: 100%; border-radius: 15px; overflow: hidden; background: linear-gradient(90deg, #1c0f1e80, #0000 9% 91%, #1c0f1e80), linear-gradient(#1c0f1e8c, #0000 13%), radial-gradient(75% 70% at 50% 0, #fff6e6, #0000), linear-gradient(#e9ddd8, #b8a6ab); box-shadow: inset 0 0 0 2px #7d6a744d; }
 .picks { list-style: none; margin: 0; padding: 0 3%; height: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr 1.95fr 1fr 1fr; }
 .picks li { display: flex; min-width: 0; }
@@ -1626,20 +1626,20 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 
 /* Doors: one steamed-up mirror split down the middle, words and all. */
 .door, .opener { display: none; }
-.js .door { display: block; position: absolute; z-index: 3; top: 14px; bottom: 14px; width: calc(50% - 14px); overflow: hidden; border-radius: 15px 4px 4px 15px; transform-origin: 0 50%; transform: rotateY(calc(var(--o, 0) * -112deg)); transition: transform 1.15s cubic-bezier(.3, 1.25, .5, 1); box-shadow: inset 0 0 0 2px #ffffffb3, inset 0 0 0 7px #ffffff2e, inset 0 0 50px #2a3c4459;
-  background: linear-gradient(118deg, #0000 30%, #ffffff59 33% 40%, #0000 43% 47%, #ffffff40 48% 51%, #0000 53%), radial-gradient(40% 60% at 22% 30%, #d9b9b4, #0000), radial-gradient(50% 70% at 80% 75%, #6f8f97, #0000), linear-gradient(165deg, #a9bcc0, #7c979e 45%, #b3a4aa); }
+.js .door { display: block; position: absolute; z-index: 3; top: 14px; bottom: 14px; width: calc(50% - 14px); overflow: hidden; border-radius: 15px 4px 4px 15px; transform-origin: 0 50%; transform: rotateY(calc(var(--o, 0) * -112deg)); transition: transform 1.15s cubic-bezier(.3, 1.25, .5, 1); box-shadow: inset 0 0 0 3px #fff, inset 0 0 40px #ffffffb3;
+  background: linear-gradient(118deg, #0000 32%, #ffffff8c 33% 41%, #0000 42% 47%, #ffffff66 48% 51%, #0000 52%), linear-gradient(160deg, #cfeff2, #a9dfe6 50%, #c9e6f3); }
 .js .door-l { left: 14px; }
 .js .door-r { right: 14px; border-radius: 4px 15px 15px 4px; transform-origin: 100% 50%; transform: rotateY(calc(var(--o, 0) * 112deg)); }
 .js .cabinet.drag .door { transition: none; }
-.steam { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--cw) - 28px); display: grid; place-items: center; background: url("official/steam-drops.webp") 0 0 / cover, radial-gradient(70% 95% at 50% 52%, #f3f7f8d9, #e8eff1b3 60%, #dfe8ea4d); }
+.steam { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--cw) - 28px); display: grid; place-items: center; backdrop-filter: none; background: radial-gradient(60% 90% at 50% 50%, #ffffffa6, #ffffff59 70%, #ffffff1a); }
 .door-r .steam { left: auto; right: 0; }
-.steam i { position: relative; font-style: normal; font-stretch: 125%; font-weight: 850; font-size: calc(var(--cw) * .118); letter-spacing: -.045em; line-height: 1; background: linear-gradient(170deg, #4d6a72, #1f3138 70%, #3c545c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: blur(.45px) drop-shadow(0 1px 0 #ffffffb3); opacity: .9; }
-.steam i::before, .steam i::after { content: ""; position: absolute; top: 84%; width: .028em; min-width: 3px; border-radius: 9px; background: linear-gradient(#2c444c99, #2c444ce6); animation: drip 5s ease-in infinite; }
+.steam i { position: relative; font-style: normal; font-stretch: 125%; font-weight: 850; font-size: calc(var(--cw) * .118); letter-spacing: -.045em; line-height: 1; background: linear-gradient(178deg, #5b21c9, #220a4d 78%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.steam i::before, .steam i::after { content: ""; position: absolute; top: 84%; width: .028em; min-width: 3px; border-radius: 9px; background: #3b159099; animation: drip 5s ease-in infinite; }
 .steam i::before { left: 25.4%; height: .42em; } .steam i::after { left: 79%; height: .62em; animation-delay: 1.8s; }
 @keyframes drip { 0% { transform: scaleY(0); transform-origin: 50% 0; opacity: 1; } 60%, 80% { transform: scaleY(1); transform-origin: 50% 0; opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 .js .opener { all: unset; display: grid; place-items: center; position: absolute; z-index: 4; inset: 14px; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
-.opener span { display: grid; place-items: center; width: 92px; height: 92px; margin-top: calc(var(--ch) * .56); border-radius: 50%; background: radial-gradient(circle at 34% 26%, #7d7484, #3a3040 38%, #17101c 78%); color: #fff; font-weight: 750; font-size: 18px; box-shadow: 0 16px 22px -8px #14080fb3, 0 0 0 3px #d9d3d6, 0 0 0 4px #8b7f86, inset 0 2px 3px #ffffff59; animation: knock 2.6s ease-in-out infinite; transition: background-color .3s; }
-.opener:hover span { filter: brightness(1.25); } .opener:focus-visible span { outline: 3px solid var(--ink); outline-offset: 5px; }
+.opener span { display: grid; place-items: center; width: 92px; height: 92px; margin-top: calc(var(--ch) * .56); border-radius: 50%; background: var(--ink); color: #fff; font-weight: 750; font-size: 18px; box-shadow: 0 14px 24px -8px #220a4d99; animation: knock 2.6s ease-in-out infinite; transition: background-color .3s; }
+.opener:hover span { background: var(--violet); } .opener:focus-visible span { outline: 3px solid var(--ink); outline-offset: 5px; }
 @keyframes knock { 0%, 72%, 100% { transform: none; } 78% { transform: scale(1.1) rotate(-7deg); } 84% { transform: scale(1.1) rotate(6deg); } 90% { transform: scale(1.05) rotate(-3deg); } }
 .js .cabinet.open .opener { display: none; }
 .cabinet.open .door { pointer-events: none; }
@@ -1702,9 +1702,9 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 @keyframes drop { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 1; transform: translateY(var(--fall)) scale(1, 1.25); } }
 
 .mirror { position: absolute; left: 50%; top: 50%; width: min(92%, 104svh); aspect-ratio: 1.42; transform: translate(-50%, -50%); border-radius: 50%; }
-/* A chrome ring, the face behind the glass, and light lying across it. */
-.mirror::before { --r: clamp(9px, 1.15vw, 18px); content: ""; position: absolute; inset: calc(var(--r) * -1); border-radius: 50%; background: conic-gradient(from 210deg, #fdfdfd, #8d8790 8%, #e9e6ea 16%, #5d5662 27%, #f7f5f7 36%, #a49da7 46%, #fff 54%, #6b6470 66%, #dcd8de 76%, #7f7883 88%, #fdfdfd); box-shadow: 0 40px 46px -18px #220a4d8c, 0 6px 10px #220a4d4d, inset 0 0 3px #2a1f2e; }
-.mirror::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: linear-gradient(116deg, #0000 20%, #ffffff30 23% 30%, #0000 33% 37%, #ffffff1f 38% 41%, #0000 43%); box-shadow: inset 0 0 0 2px #1c0f1e80, inset 0 10px 34px #1c0f1e80; }
+/* A plain white ring, the face behind the glass, and light lying across it. */
+.mirror::before { --r: clamp(10px, 1.2vw, 18px); content: ""; position: absolute; inset: calc(var(--r) * -1); border-radius: 50%; background: #fff; box-shadow: 0 34px 44px -22px #220a4d66; }
+.mirror::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: linear-gradient(118deg, #0000 24%, #ffffff24 24.4% 33%, #0000 33.4% 38%, #ffffff1a 38.4% 42%, #0000 42.4%); }
 .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .mouth { position: absolute; left: 9%; width: 82%; top: 50%; transform: translateY(-50%); }
 .mouth { aspect-ratio: 1000 / 620; z-index: 1; } .mouth svg { display: block; width: 100%; height: 100%; }
