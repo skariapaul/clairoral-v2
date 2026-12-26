@@ -1712,7 +1712,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .scrub.rinse canvas { transform: translateY(70%); opacity: 0; }
 .tool { position: absolute; z-index: 3; left: 0; top: 0; pointer-events: none; will-change: transform; transition: opacity .4s; }
 .tool svg, .tool img { display: block; height: 100%; width: auto; }
-.tool { filter: drop-shadow(-12px 16px 10px #1c0f1e73); } .tool.brush { height: 112%; aspect-ratio: 160 / 646; transform-origin: 0 0; }
+.tool { filter: drop-shadow(-12px 16px 10px #1c0f1e73); } .tool.brush { height: 94%; aspect-ratio: 160 / 646; transform-origin: 0 0; }
 .rinse .tool { opacity: 0; }
 .tool.buzz > * { animation: buzz .09s linear infinite; }
 @keyframes buzz { 50% { translate: 3px 1px; } }
@@ -1768,10 +1768,9 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .fog { opacity: 0; animation: breathe 5.5s .5s ease-out both; } @keyframes breathe { 0% { opacity: 0; } 22%, 100% { opacity: 1; } }
 .write { stroke-dasharray: 1; stroke-dashoffset: 1; animation: write .75s var(--w) ease-in-out forwards; } @keyframes write { to { stroke-dashoffset: 0; } }
 .leaf { position: absolute; z-index: 4; left: var(--x); top: var(--y); width: var(--z); filter: drop-shadow(-8px 14px 7px #0f2a1c66); animation: drift 6.5s var(--w) cubic-bezier(.3, .1, .5, 1) both; } @keyframes drift { from { transform: translate(-70%, -260%) rotate(calc(var(--q) - 150deg)) rotateY(80deg) scale(.7); opacity: 0; } 14% { opacity: 1; } 60%, 100% { transform: rotate(var(--q)); opacity: 1; } }
-.face.pout { opacity: 0; animation: lean 2.1s .7s var(--ease) both; } @keyframes lean { 0% { opacity: 0; transform: none; } 25% { opacity: 1; } 62% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: none; } }
+.face.lean { transform-origin: 50% 64%; animation: lean 2.1s .5s var(--ease) both; } @keyframes lean { 0%, 100% { transform: none; } 55% { transform: scale(1.32); } }
 .zoomer { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
-.print { position: absolute; z-index: 3; left: 65%; top: 10%; width: 19%; rotate: 13deg; opacity: 0; animation: press .5s 1.95s cubic-bezier(.2, .8, .3, 1) forwards; filter: drop-shadow(0 1px 0 #ffffff59); } @keyframes press { from { opacity: 0; transform: scale(1.35); } to { opacity: .93; transform: none; } }
-.face.after { opacity: 0; transition: opacity .25s; } .face.after.go { opacity: 1; }
+.print { position: absolute; z-index: 3; left: 65%; top: 41%; width: 17%; rotate: 13deg; opacity: 0; animation: press .5s 1.95s cubic-bezier(.2, .8, .3, 1) forwards; filter: drop-shadow(0 1px 0 #ffffff59); } @keyframes press { from { opacity: 0; transform: scale(1.35); } to { opacity: .93; transform: none; } }
 .face.night { animation: neon 1.5s .5s linear both; } @keyframes neon { 0%, 12%, 20%, 30% { opacity: 0; } 14%, 18%, 34%, 40% { opacity: 1; } 44% { opacity: .15; } 52%, 100% { opacity: 1; } }
 .beam { position: absolute; left: 50%; top: -30%; width: 40%; height: 170%; margin-left: -20%; transform-origin: 50% 0; opacity: 0; background: linear-gradient(var(--c), #0000 78%); clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); mix-blend-mode: screen; filter: blur(7px); animation: sweep 4.2s var(--w) ease-in-out infinite alternate, lights .5s 1.4s forwards; } @keyframes sweep { from { rotate: -44deg; } to { rotate: 44deg; } } @keyframes lights { to { opacity: .55; } }
 .bokeh { position: absolute; left: var(--x); top: var(--y); width: var(--z); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #0000 52%, var(--c) 62%, #0000 72%), var(--c); background-blend-mode: screen; mix-blend-mode: screen; filter: blur(2px); opacity: 0; animation: glow 3.6s calc(1.4s + var(--w)) ease-in-out infinite; } @keyframes glow { 50% { opacity: .42; transform: translateY(-14%); } }

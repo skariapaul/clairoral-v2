@@ -618,12 +618,12 @@
     var img = function (s, c) { return '<img class="' + (c || '') + '" src="' + ASSET + s + '.webp" alt="" draggable="false">'; };
     var ASSET = $('img', cab).getAttribute('src').replace(/[^\/]*$/, '');
     var P = {
-      mint: { tint: '#9adbbd', paste: '#e2fff0', pump: 'mint', steps: ['cap', 'pump', 'brush', 'done'] },
-      peach: { tint: '#f2aeb1', paste: '#ffe3e6', pump: 'peach', steps: ['cap', 'pump', 'brush', 'done'] },
-      serum: { tint: '#b8a0ea', paste: '#8a55e0', pump: 'serum', steps: ['cap', 'pump', 'brush', 'done'] },
-      sonic: { tint: '#9ccbe8', paste: '#e2fff0', pump: 'mint', brush: 'sonic', steps: ['power', 'pump', 'brush', 'done'] },
-      strips: { tint: '#bfb4ea', paste: '#fff', steps: ['tear', 'peel', 'stick', 'done'] },
-      flosser: { tint: '#e8c55a', paste: '#c9f1ff', steps: ['fill', 'aim', 'jet', 'done'] }
+      mint: { face: 'mint', tint: '#9adbbd', paste: '#e2fff0', pump: 'mint', steps: ['cap', 'pump', 'brush', 'done'] },
+      peach: { face: 'peach', tint: '#f2aeb1', paste: '#ffe3e6', pump: 'peach', steps: ['cap', 'pump', 'brush', 'done'] },
+      serum: { face: 'serum', tint: '#b8a0ea', paste: '#8a55e0', pump: 'serum', steps: ['cap', 'pump', 'brush', 'done'] },
+      sonic: { face: 'sonic', tint: '#9ccbe8', paste: '#e2fff0', pump: 'mint', brush: 'sonic', steps: ['power', 'pump', 'brush', 'done'] },
+      strips: { face: 'peach', tint: '#bfb4ea', paste: '#fff', steps: ['tear', 'peel', 'stick', 'done'] },
+      flosser: { face: 'mint', tint: '#e8c55a', paste: '#c9f1ff', steps: ['fill', 'aim', 'jet', 'done'] }
     };
     var SAY = {
       cap: ['Pop the cap.', 'Tap it, or flick it up.'],
@@ -658,7 +658,7 @@
     // this; iPhones have no vibration for web pages, so there it is simply silent.
     var buzz = function (p) { if (!still && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
     var FOAM = new Image(); FOAM.src = ASSET.replace(/official\/$/, 'art/') + 'foam.webp';
-    ['smile', 'eee', 'pout', 'night'].forEach(function (n) { new Image().src = ASSET + 'face-' + n + '.webp'; });
+    ['mint', 'peach', 'serum', 'sonic', 'night'].forEach(function (n) { new Image().src = ASSET + 'face-' + n + '.webp'; });
     var cur = 'mint', at = 0, slides = [], track, pips;
 
     /* Doors: tap, press Enter, or pull either one. */
@@ -770,7 +770,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } });
       },
       aim: function (a, s) {
-        a.innerHTML = mirror('', face('eee')) + '<div class="device" style="--ar:408/1500;height:74%;left:84%;top:88%;--tilt:-14deg;z-index:3">' + img('float-flosser') + '<button type="button" class="dot" style="left:23%;top:36.6%;width:190%;height:70%;margin:-35% -95%" aria-label="Move the nozzle to the mouth"></button></div>';
+        a.innerHTML = mirror('') + '<div class="device" style="--ar:408/1500;height:74%;left:84%;top:88%;--tilt:-14deg;z-index:3">' + img('float-flosser') + '<button type="button" class="dot" style="left:23%;top:36.6%;width:190%;height:70%;margin:-35% -95%" aria-label="Move the nozzle to the mouth"></button></div>';
         var d = $('.device', a), b = $('.dot', a), p = $('.slide-text p', s), n = 0; b.style.setProperty('--dotc', 'transparent');
         b.addEventListener('click', function () {
           if (!n++) { d.style.left = '62%'; d.style.top = '86%'; p.textContent = 'Good. Now press the power button.'; b.style.cssText = 'left:23%;top:36.6%;--dotc:#fff'; b.setAttribute('aria-label', 'Turn the flosser on'); }
@@ -791,7 +791,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         var n = 0; $$('button', a).forEach(function (b) { b.addEventListener('click', function () { if (b.classList.contains('off')) return; b.classList.add('off'); n++; $('.slide-text p', s).textContent = n > 1 ? 'Sticky fingers.' : 'And the other one.'; if (n > 1) next(s, 900); }); });
       },
       stick: function (a, s) {
-        a.innerHTML = mirror(worn(''), face('eee')) + '<button type="button" class="loose" aria-label="Stick the straight strip on the top teeth">' + img('strip-top') + '</button><button type="button" class="loose" aria-label="Stick the shaped strip on the bottom teeth">' + img('strip-low') + '</button>';
+        a.innerHTML = mirror(worn('')) + '<button type="button" class="loose" aria-label="Stick the straight strip on the top teeth">' + img('strip-top') + '</button><button type="button" class="loose" aria-label="Stick the shaped strip on the bottom teeth">' + img('strip-low') + '</button>';
         var w = $$('.worn img', a), n = 0, zone = $('.mirror', a);
         $$('.loose', a).forEach(function (b, i) {
           var g = null, moved = false, on = function () { if (b.classList.contains('stuck')) return; b.classList.add('stuck'); w[i].classList.add('on'); n++; $('.slide-text p', s).textContent = n > 1 ? 'Smooth them down. Perfect.' : 'One more to go.'; if (n > 1) next(s, 1300); };
@@ -810,25 +810,26 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
     };
 
     function face(n, c) { return '<img class="face ' + (c || '') + '" src="' + ASSET + 'face-' + n + '.webp" alt="" draggable="false">'; }
-    function mirror(x, f) { return '<div class="mirror">' + (f || face('smile')) + x + '</div>'; }
+    function who(c) { return face(P[cur].face, c); }
+    function mirror(x, f) { return '<div class="mirror">' + (f || who()) + x + '</div>'; }
     function worn(c) { return '<div class="worn">' + ['top', 'low'].map(function (k) { return '<img class="' + c + '" src="' + ASSET + 'worn-' + k + '.webp" alt="" draggable="false">'; }).join('') + '</div>'; }
     var END = {
       // Warm breath on the glass, and a finger to write in it.
       mint: function (a) {
-        a.innerHTML = mirror('<div class="glass"><svg class="fog" viewBox="0 0 1420 1000" aria-hidden="true"><defs><radialGradient id="breath"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#f1f8f6" stop-opacity=".84"/><stop offset="1" stop-color="#f1f8f6" stop-opacity="0"/></radialGradient><mask id="finger"><path fill="#fff" d="M0 0h1420v1000H0z"/><g fill="none" stroke="#000" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"><path class="write" style="--w:1.9s" pathLength="1" d="M560 300c-6 150-10 280-14 420"/><path class="write" style="--w:2.5s" pathLength="1" d="M550 610c40-90 150-110 160-10 4 40 0 80-2 126"/><path class="write" style="--w:3.1s" pathLength="1" d="M860 520c-4 70-6 130-6 202"/><path class="write" style="--w:3.6s" pathLength="1" d="M866 392l2 8"/></g></mask></defs><ellipse mask="url(#finger)" cx="710" cy="520" rx="690" ry="470" fill="url(#breath)"/></svg></div>', face('smile', 'settle')) +
+        a.innerHTML = mirror('<div class="glass"><svg class="fog" viewBox="0 0 1420 1000" aria-hidden="true"><defs><radialGradient id="breath"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#f1f8f6" stop-opacity=".84"/><stop offset="1" stop-color="#f1f8f6" stop-opacity="0"/></radialGradient><mask id="finger"><path fill="#fff" d="M0 0h1420v1000H0z"/><g fill="none" stroke="#000" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"><path class="write" style="--w:1.9s" pathLength="1" d="M560 300c-6 150-10 280-14 420"/><path class="write" style="--w:2.5s" pathLength="1" d="M550 610c40-90 150-110 160-10 4 40 0 80-2 126"/><path class="write" style="--w:3.1s" pathLength="1" d="M860 520c-4 70-6 130-6 202"/><path class="write" style="--w:3.6s" pathLength="1" d="M866 392l2 8"/></g></mask></defs><ellipse mask="url(#finger)" cx="710" cy="520" rx="690" ry="470" fill="url(#breath)"/></svg></div>', who('settle')) +
           [[2, 70, 21, .3, -24], [80, 4, 17, .9, 38], [84, 78, 14, 1.5, 160]].map(function (k) { return '<img class="leaf" src="' + ASSET + 'mint-leaf.webp" alt="" style="--x:' + k[0] + '%;--y:' + k[1] + '%;--z:' + k[2] + '%;--w:' + k[3] + 's;--q:' + k[4] + 'deg">'; }).join('');
       },
       // Leans in, leaves a mark.
-      peach: function (a) { a.innerHTML = mirror('<img class="print" src="' + ASSET + 'kiss-mark.webp" alt="">', '<div class="zoomer">' + face('smile') + face('pout', 'pout') + '</div>'); },
+      peach: function (a) { a.innerHTML = mirror('<img class="print" src="' + ASSET + 'kiss-mark.webp" alt="">', '<div class="zoomer">' + who('lean') + '</div>'); },
       // Somebody hits the lights.
       serum: function (a) {
-        a.innerHTML = mirror('<div class="glass"><i class="beam" style="--c:#ff4fc4;--w:0s"></i><i class="beam" style="--c:#4fd0ff;--w:-1.6s"></i>' + [[12, 18, 9, 0], [78, 12, 13, .7], [88, 58, 8, 1.3], [6, 62, 12, 1.9], [30, 82, 7, .4]].map(function (k, i) { return '<i class="bokeh" style="--x:' + k[0] + '%;--y:' + k[1] + '%;--z:' + k[2] + '%;--w:' + k[3] + 's;--c:' + (i % 2 ? '#5fd6ff99' : '#ff7ad199') + '"></i>'; }).join('') + '</div>', face('smile') + face('night', 'night'));
+        a.innerHTML = mirror('<div class="glass"><i class="beam" style="--c:#ff4fc4;--w:0s"></i><i class="beam" style="--c:#4fd0ff;--w:-1.6s"></i>' + [[12, 18, 9, 0], [78, 12, 13, .7], [88, 58, 8, 1.3], [6, 62, 12, 1.9], [30, 82, 7, .4]].map(function (k, i) { return '<i class="bokeh" style="--x:' + k[0] + '%;--y:' + k[1] + '%;--z:' + k[2] + '%;--w:' + k[3] + 's;--c:' + (i % 2 ? '#5fd6ff99' : '#ff7ad199') + '"></i>'; }).join('') + '</div>', who() + face('night', 'night'));
       },
       // A trace of the buzz, running right across the glass.
       sonic: function (a) {
         buzz([220, 90, 220, 90, 420, 140, 220, 90, 220, 90, 420]);
         var d = 'M0 50'; for (var i = 1; i <= 360; i++) { var u = i % 120 / 120; d += 'L' + i * 10 + ' ' + (50 + Math.sin(u * 6.2832 * 13) * 40 * Math.pow(Math.abs(Math.sin(u * 6.2832 * 1.5)), 1.4) * (.55 + .45 * Math.sin(u * 6.2832 * 4))).toFixed(1); }
-        a.innerHTML = '<i class="wave" style="--w:0s"></i><i class="wave" style="--w:.8s"></i><i class="wave" style="--w:1.6s"></i>' + mirror('<div class="glass"><span class="scope"><svg viewBox="0 0 3600 100" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#1c0f1e" stroke-opacity=".45" stroke-width="7" vector-effect="non-scaling-stroke" d="' + d + '"/><path fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" d="' + d + '"/></svg></span></div>', face('smile') + face('smile', 'ghost') + face('smile', 'ghost'));
+        a.innerHTML = '<i class="wave" style="--w:0s"></i><i class="wave" style="--w:.8s"></i><i class="wave" style="--w:1.6s"></i>' + mirror('<div class="glass"><span class="scope"><svg viewBox="0 0 3600 100" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#1c0f1e" stroke-opacity=".45" stroke-width="7" vector-effect="non-scaling-stroke" d="' + d + '"/><path fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" d="' + d + '"/></svg></span></div>', who() + who('ghost') + who('ghost'));
       },
       // A sheet of water down the glass, then the drops it leaves.
       flosser: function (a) {
@@ -836,14 +837,14 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       },
       // Half an hour in two seconds, strips off, picture taken.
       strips: function (a, s) {
-        a.innerHTML = mirror(worn('on') + '<i class="flash"></i>', face('eee') + face('smile', 'after')) + '<span class="clock"><b>30:00</b></span><span class="snap"><div>' + face('smile') + '</div><b>#clairoral</b></span>';
+        a.innerHTML = mirror(worn('on') + '<i class="flash"></i>', who()) + '<span class="clock"><b>30:00</b></span><span class="snap"><div>' + who() + '</div><b>#clairoral</b></span>';
         var c = $('.clock', a), b = $('b', c), t0 = performance.now(), p = $('.slide-text p', s), last = p.textContent; p.textContent = 'Thirty minutes. We’ll skip ahead.';
         (function run(ts) {
           if (!c.isConnected) return; var k = Math.min(1, Math.max(0, ts - t0 - 500) / (still ? 1 : 2200)), left = Math.round((1 - k) * 1800);
           c.style.setProperty('--t', 1 - k); b.textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
           if (k < 1) return requestAnimationFrame(run);
           c.classList.add('gone'); $$('.worn img', a).forEach(function (x, i) { setTimeout(function () { x.classList.add('fall'); }, i * 220); });
-          setTimeout(function () { $('.flash', a).classList.add('go'); $('.after', a).classList.add('go'); $('.snap', a).classList.add('go'); p.textContent = last; }, 1150);
+          setTimeout(function () { $('.flash', a).classList.add('go'); $('.snap', a).classList.add('go'); p.textContent = last; }, 1150);
         })(t0);
       }
     };
@@ -865,12 +866,12 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
     /* Brushing: wherever the brush rubs, foam stays. Ten spots along each row,
        and every spot wants a few passes. The jet sprays water the same way. */
     function scrub(a, s, p, jet) {
-      a.innerHTML = mirror('<div class="mouth"><div class="scrub"><canvas></canvas></div></div>', face('eee'));
+      a.innerHTML = mirror('<div class="mouth"><div class="scrub"><canvas></canvas></div></div>');
       var z = $('.scrub', a), c = $('canvas', z), g = c.getContext('2d'), tool = document.createElement('div'), meter = $('.meter', s), W, H, D = Math.min(2, devicePixelRatio || 1);
       tool.className = 'tool ' + (jet ? 'jet' : 'brush') + (cur === 'sonic' || jet ? ' buzz' : '');
       tool.innerHTML = jet ? img('float-flosser') : img('tool-' + (p.brush || p.pump)); if (jet) tool.style.height = '120%'; z.append(tool);
       var bed = document.createElement('canvas'), top = document.createElement('canvas'), film = document.createElement('canvas'), fg = film.getContext('2d'), bg = bed.getContext('2d'), tg = top.getContext('2d'), made = 0, skin = null, foam = [], drops = [], spots = [], x = 0, y = 0, lx = null, ly, live = true, going = false, hums = jet || cur === 'sonic', hum = 0, total;
-      for (var r = 0; r < 2; r++) for (var i = 0; i < 9; i++) { var u = (i - 4) / 4; spots.push({ x: .5 + u * (r ? .15 : .21), y: r ? .66 - u * u * .07 : .53 - u * u * .055, n: 0 }); }
+      for (var r = 0; r < 2; r++) for (var i = 0; i < 9; i++) { var u = (i - 4) / 4; spots.push({ x: .5 + u * (r ? .09 : .13), y: r ? .735 - u * u * .025 : .68 - u * u * .02, n: 0 }); }
       total = spots.length * 5;
       var fit = function () { W = z.clientWidth; H = z.clientHeight; [[c, g], [bed, bg], [top, tg], [film, fg]].forEach(function (k) { k[0].width = W * D; k[0].height = H * D; k[1].setTransform(D, 0, 0, D, 0, 0); }); if (lx === null) place(W * .8, H * .86); paint(0); };
       var place = function (nx, ny) { x = nx; y = ny; tool.style.transform = jet ? 'translate(' + (x - H * .06) + 'px,' + y + 'px) rotate(-10deg)' : 'translate(' + x + 'px,' + y + 'px) rotate(-38deg) translate(-50%,-15%)'; };
@@ -890,7 +891,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
           g.globalCompositeOperation = 'source-atop'; g.drawImage(top, 0, 0, W, H); foam.forEach(function (q) { relief(g, q, size(q)); });
           // 'multiply' alone would also paint outside the foam, so the lather is cut to its shape first.
           fg.globalCompositeOperation = 'copy'; fg.drawImage(c, 0, 0, W, H); fg.globalCompositeOperation = 'source-in';
-          skin = skin || fg.createPattern(FOAM, 'repeat'); skin.setTransform(new DOMMatrix().scale(Math.max(260, W * .6) / 512)); fg.fillStyle = skin; fg.fillRect(0, 0, W, H);
+          skin = skin || fg.createPattern(FOAM, 'repeat'); skin.setTransform(new DOMMatrix().scale(Math.max(200, W * .42) / 512)); fg.fillStyle = skin; fg.fillRect(0, 0, W, H);
           g.globalCompositeOperation = 'multiply'; g.drawImage(film, 0, 0, W, H); g.globalCompositeOperation = 'source-atop';
           g.globalAlpha = .1; g.fillStyle = p.paste; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         }
@@ -909,11 +910,11 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
         var d = Math.hypot(nx - lx, ny - ly); place(nx, ny);
         // Topped up while the hand keeps moving, so it stops soon after the hand does.
         if (hums && d > 1 && performance.now() - hum > 110) { hum = performance.now(); buzz(170); }
-        if (d < W * .022) return; lx = nx; ly = ny;
-        var on = Math.abs(nx / W - .5) < .3 && Math.abs(ny / H - .57) < .28, rad = W * (jet ? .08 : .085), k;
+        if (d < W * .015) return; lx = nx; ly = ny;
+        var on = Math.abs(nx / W - .5) < .22 && Math.abs(ny / H - .71) < .1, rad = W * (jet ? .058 : .062), k;
         if (on) for (k = 0; k < (jet ? 14 : 6); k++) {
           if (jet) drops.push({ x: nx, y: ny, vx: (Math.random() - .5) * 13, vy: -1 - Math.random() * 8, r: .5 + Math.random() * Math.random() * W * .004, life: k ? 45 : 16, c: k % 3 ? '#ffffff8c' : '#d3efff80', m: k ? 0 : W * .035 });
-          else if (made < 900) { made++; var lay = k < 3; foam.push({ bed: lay, x: nx + (Math.random() - .5) * W * .14, y: ny + (Math.random() - .5) * W * .105, r: W * (lay ? .036 + Math.random() * .026 : .006 + Math.random() * .016), at: performance.now() }); }
+          else if (made < 900) { made++; var lay = k < 3; foam.push({ bed: lay, x: nx + (Math.random() - .5) * W * .095, y: ny + (Math.random() - .5) * W * .062, r: W * (lay ? .024 + Math.random() * .018 : .004 + Math.random() * .011), at: performance.now() }); }
         }
         kick();
         spots.forEach(function (q) { if (q.n < 5 && Math.hypot(q.x * W - nx, q.y * H - ny) < rad) q.n++; });
@@ -928,7 +929,7 @@ if (s === 'done') extra = '<div class="row"><button type="button" class="button 
       z.addEventListener('pointerdown', function (e) { var b = z.getBoundingClientRect(); lx = null; move(e.clientX - b.left, e.clientY - b.top); });
       $('[data-auto]', s).addEventListener('click', function () {
         this.disabled = true; var t0 = performance.now();
-        (function run(ts) { if (!live || !s.isConnected || slides[at] !== s) return; var k = (ts - t0) / 2600, row = k % 1 < .5 ? .53 : .655, u = Math.sin(k * 14); if (k > 4) return finish(); move(W * (.5 + .23 * u), H * (row - .06 * u * u + .03 * Math.cos(k * 31))); requestAnimationFrame(run); })(t0);
+        (function run(ts) { if (!live || !s.isConnected || slides[at] !== s) return; var k = (ts - t0) / 2600, row = k % 1 < .5 ? .675 : .73, u = Math.sin(k * 14); if (k > 4) return finish(); move(W * (.5 + .155 * u), H * (row - .02 * u * u + .015 * Math.cos(k * 31))); requestAnimationFrame(run); })(t0);
       });
       fit(); new ResizeObserver(function () { if (z.clientWidth !== W || z.clientHeight !== H) fit(); }).observe(z);
     }
