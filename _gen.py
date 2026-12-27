@@ -263,6 +263,22 @@ USE = {
 }
 
 
+# The three marks on the end of both SensiClair packs.
+SVG = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+FEATURES = [
+    ("Vegan formula", '<path d="M27 36C14 36 5 27 5 10c13 0 22 8 22 26Z"/><path d="M27 36c-1-11 5-18 17-18 0 11-6 18-17 18Z"/><path d="m15 21 12 15 8-10"/>'),
+    ("Sugar-free", '<circle cx="24" cy="24" r="19.5"/><path d="m20 11 7 4v8l-7 4-7-4v-8l7-4Zm-7 4 7 4 7-4m-7 4v8"/><path d="m28 23.500 6 3.500v7l-6 3.500-6-3.500v-7m6 3.500 6-3.500m-6 3.500v7m0-7-6-3.500"/><path d="m10.500 37.500 4.500-4.500m18-18 4.500-4.500"/>'),
+    ("Free from SLS&nbsp;&amp;&nbsp;PEG", '<path d="M17 5h14M19 5v13L8 37l3.500 6h25L40 37 29 18V5"/><path d="M12.500 30h23M24.500 10H29m-4.500 5H29"/>'),
+]
+
+
+def features(p):
+    if p['id'] not in ('cr320', 'cr325'):
+        return ''
+    return ('      <ul class="feature-marks" aria-label="Good to know">\n' +
+            '\n'.join('        <li>' + SVG + g + '</svg><span>' + n + '</span></li>' for n, g in FEATURES) + '\n      </ul>\n')
+
+
 def howto(p):
     u = USE.get(p['id'])
     if not u:
@@ -303,7 +319,7 @@ def specs_list(p):
     if p['id'] in USE:
         more += ('      <p class="sheet-link"><a class="text-link" href="#use">' +
                  ('Directions and ingredients' if 'ingredients' in USE[p['id']] else 'Directions') + '</a></p>\n')
-    return '      <ul class="product-specs">\n' + items + '\n      </ul>\n' + more
+    return '      <ul class="product-specs">\n' + items + '\n      </ul>\n' + features(p) + more
 
 
 def gallery(p):

@@ -1965,6 +1965,13 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .sheet-note { margin: 26px 0 0; font-size: 15px; line-height: 1.5; color: var(--soft); max-width: 46em; }
 @media (max-width: 900px) { .sheet-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .sheet-rows { columns: 1; } .sheet-rows > div { grid-template-columns: 8em minmax(0, 1fr); gap: 14px; } .sheet-stats { border-radius: 22px; padding: 24px 20px; } .sheet-stats strong { font-size: 27px; } }
+/* The marks on the end of the toothpaste packs */
+.feature-marks { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 18px 26px; }
+.feature-marks li { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 750; line-height: 1.2; }
+.feature-marks svg { flex: none; } .feature-marks li:last-child span { max-width: 6.6em; }
+[data-product="cr320"] ~ * .feature-marks { color: #0c6b3c; } [data-product="cr325"] ~ * .feature-marks { color: #b3344e; }
+@media (max-width: 600px) { .feature-marks { flex-wrap: nowrap; justify-content: space-between; gap: 10px; } .feature-marks li { flex: 1; flex-direction: column; text-align: center; gap: 9px; font-size: 15px; } }
+
 /* --- Directions and ingredients --------------------------------------------- */
 .howto { padding: clamp(50px, 7vw, 110px) 0 clamp(50px, 7vw, 100px); scroll-margin-top: 90px; }
 .howto .shout { font-size: clamp(40px, 6.8vw, 104px); }
