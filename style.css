@@ -1604,12 +1604,12 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .art-defs { position: absolute; } .art-defs symbol { overflow: visible; }
 .home .site-header { margin-bottom: -84px; }
-.bath { --ch: max(270px, min(100svh - 268px, 43vw, 620px)); --cw: calc(var(--ch) * 2.12); --u: calc(var(--ch) * .00299); position: relative; min-height: max(100svh, 560px); padding: 100px 0 clamp(70px, 9vw, 130px); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center;
+.bath { --ch: max(270px, min(100svh - 268px, 43vw, 620px)); --cw: calc(var(--ch) * 2.12); --u: min(var(--ch) * .00299, (var(--ch) - 95px) / 275); position: relative; min-height: max(100svh, 560px); padding: 100px 0 clamp(70px, 9vw, 130px); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center;
   background: radial-gradient(60% 55% at 50% 42%, #fff3ee8c, #0000 75%), radial-gradient(120% 100% at 50% 40%, #0000 55%, #4a122e8c), url("art/tile.webp") 50% 0 / 212px; }
 .bath-title { font-size: clamp(30px, 3.7vw, 58px); margin-bottom: clamp(16px, 2.4svh, 30px); }
 .cabinet { position: relative; width: var(--cw); height: var(--ch); padding: 14px; border-radius: 26px; background: #fff; box-shadow: 0 46px 60px -30px #8c1a4699, 0 0 0 1px #220a4d12; perspective: 1900px; perspective-origin: 50% 42%; }
 .cabinet-in { height: 100%; border-radius: 15px; overflow: hidden; background: linear-gradient(#220a4d40, #0000 16%), linear-gradient(90deg, #220a4d33, #0000 7% 93%, #220a4d33), linear-gradient(#fff6d8 0, #ffe9f0 55%, #f4dcff); }
-.picks { list-style: none; margin: 0; padding: 0 3%; height: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr 1.95fr 1fr 1fr; }
+.picks { list-style: none; margin: 0; padding: 0 3%; height: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr 1.95fr 1fr 1fr; grid-template-rows: minmax(0, 1fr); }
 .picks li { display: flex; min-width: 0; }
 .pick { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; -webkit-tap-highlight-color: transparent; }
 .pick::after { content: ""; position: absolute; z-index: 0; left: -40%; right: -40%; bottom: 0; height: var(--shelf); background: linear-gradient(#d3b9dd, #ecdcf3 calc(var(--top) * .45), #fdf8ff var(--top), #fff var(--top) calc(var(--top) + 2px), #e6d6f2 calc(var(--top) + 2px), #f3e8fb calc(var(--top) + 14px)); }
