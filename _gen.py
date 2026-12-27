@@ -235,7 +235,6 @@ SHEETS = {
 
 # Directions, ingredients and warnings, copied from the packs photographed on
 # 27 Dec 2026, in the pack's own order. Keep every warning: people act on these.
-# cr310: the ingredients panel has not been photographed yet.
 # cr325: the minimum age is under glare in the photo, so no number is given.
 PASTE_WARN = ["For oral use only. Do not swallow.", "Keep out of reach of children.", None,
               "Sensitive teeth may indicate an underlying problem that needs attention. If symptoms persist or worsen, see your dentist.",
@@ -245,6 +244,7 @@ USE = {
         "steps": ["Dispense two pumps of the serum onto a soft-bristled toothbrush.",
                   "Brush gently using circular motions for two minutes to ensure even application.",
                   "Rinse thoroughly with water to remove any residue."],
+        "ingredients": "Aqua, Glycerin, Hydrated Silica, Sorbitol, Xylitol, Polysorbate 80, Cellulose Gum, Peppermint Oil, Phenoxyethanol, Ethylhexylglycerin, Tetrasodium Pyrophosphate, Sucralose, CI 42090, CI 17200, Hydroxyapatite, Phytic Acid.",
         "warn": ["Not intended for use in children. Keep out of reach of children.", "Use only as directed.", "Do not swallow.",
                  "In case of contact with eyes, rinse eyes thoroughly with water.", "Store at temperatures not exceeding 30 °C."],
     },
@@ -270,8 +270,8 @@ def howto(p):
     li = lambda xs: '\n'.join('        <li>' + esc(x) + '</li>' for x in xs)
     ing = ''
     if u.get('ingredients'):
-        ing = ('      <h3>Ingredients</h3>\n      <p>' + esc(u['ingredients']) + '</p>\n'
-               '      <p><strong>' + esc(u['contains']) + '</strong></p>\n')
+        ing = ('      <h3>Ingredients</h3>\n      <p>' + esc(u['ingredients']) + '</p>\n' +
+               ('      <p><strong>' + esc(u['contains']) + '</strong></p>\n' if u.get('contains') else ''))
     return ('\n<section class="howto section-shell" id="use">\n  <h2 class="shout">How to use.</h2>\n'
             '  <div class="howto-grid">\n'
             '    <div class="howto-steps ' + p['tint'] + '">\n      <h3>Directions</h3>\n      <ol>\n' + li(u['steps']) + '\n      </ol>\n    </div>\n'
