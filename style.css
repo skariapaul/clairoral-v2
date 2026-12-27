@@ -1892,7 +1892,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
 .shelf a > span { margin-top: 5px; font-size: 16px; color: var(--soft); }
 .shelf-all a { background: var(--coral); border-radius: 28px; padding: 28px; justify-content: space-between; transition: background-color .3s; }
 .shelf-all a:hover { background: #ffe06b; }
-.shelf-all strong { font-size: clamp(28px, 3.4vw, 54px); line-height: .95; }
+.shelf-all strong { font-size: clamp(18px, 2.8vw, 54px); line-height: .98; }
 .shelf-all svg { align-self: end; transition: transform .5s var(--ease); }
 .shelf-all a:hover svg { transform: translate(6px, -6px); }
 
@@ -1942,7 +1942,7 @@ h1 em, h2 em, .enquiry-modal h2 em, .sg-store h3 em { font: inherit; letter-spac
   .shelf ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; }
   .shelf img { height: 180px; margin-bottom: 14px; }
   .shelf a > span { font-size: 15px; }
-  .shelf-all a { padding: 20px; border-radius: 22px; }
+  .shelf-all a { padding: 20px 18px; border-radius: 22px; } .shelf-all strong { font-size: 5.3vw; }
   .ask .shout { font-size: 15.5vw; }
   .ask-inner > p { font-size: 17px; }
   .dock { bottom: 16px; }

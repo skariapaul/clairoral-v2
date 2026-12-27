@@ -70,8 +70,8 @@
 
       if (counter) {
         counter.textContent = filter === 'all'
-          ? 'Showing all ' + total + ' products'
-          : 'Showing ' + shown + ' of ' + total + ' products — ' + label;
+          ? 'Showing all products'
+          : 'Showing ' + label;
       }
     };
 
