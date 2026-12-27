@@ -233,6 +233,53 @@ SHEETS = {
 }
 
 
+# Directions, ingredients and warnings, copied from the packs photographed on
+# 27 Dec 2026, in the pack's own order. Keep every warning: people act on these.
+# cr310: the ingredients panel has not been photographed yet.
+# cr325: the minimum age is under glare in the photo, so no number is given.
+PASTE_WARN = ["For oral use only. Do not swallow.", "Keep out of reach of children.", None,
+              "Sensitive teeth may indicate an underlying problem that needs attention. If symptoms persist or worsen, see your dentist.",
+              "If irritation occurs, discontinue use.", "Do not use if you are allergic to any of the ingredients."]
+USE = {
+    "cr310": {
+        "steps": ["Dispense two pumps of the serum onto a soft-bristled toothbrush.",
+                  "Brush gently using circular motions for two minutes to ensure even application.",
+                  "Rinse thoroughly with water to remove any residue."],
+        "warn": ["Not intended for use in children. Keep out of reach of children.", "Use only as directed.", "Do not swallow.",
+                 "In case of contact with eyes, rinse eyes thoroughly with water.", "Store at temperatures not exceeding 30 °C."],
+    },
+    "cr320": {
+        "steps": ["Brush twice a day, not more than three times."],
+        "ingredients": "Aqua, Glycerin, Xylitol, Cellulose Gum, Disodium Phosphate, Peppermint Oil, Nano Hydroxyapatite, Potassium Chloride, Xanthan Gum, Dicalcium Phosphate Dihydrate, Phenoxyethanol, Stevioside, Theobromine, Ethylhexylglycerin.",
+        "contains": "Fluoride-free.",
+        "warn": [x or "Not for children under 12 years." for x in PASTE_WARN] + ["Use within 12 months of opening."],
+    },
+    "cr325": {
+        "steps": ["Brush twice a day, not more than three times."],
+        "ingredients": "Sorbitol, Glycerin, Hydrated Silica, Water, Xylitol, Sodium Lauroyl Sarcosinate, Flavour, Disodium Phosphate, Benzyl Alcohol, Menthol, Pentylene Glycol, Calcium Glycerophosphate, Caprylyl Glycol, Cellulose Gum, Xanthan Gum, Tetrapotassium Pyrophosphate, Sucralose, Sodium Fluoride, Sodium Gluconate, Methyl Diisopropyl Propionamide, Benzoic Acid, Zinc Lactate.",
+        "contains": "Contains Sodium Fluoride 0.243% w/w (1100 ppm fluoride).",
+        "warn": [x or "Not for young children. Check the pack for the minimum age." for x in PASTE_WARN] + ["Use within 12 months of opening."],
+    },
+}
+
+
+def howto(p):
+    u = USE.get(p['id'])
+    if not u:
+        return ''
+    li = lambda xs: '\n'.join('        <li>' + esc(x) + '</li>' for x in xs)
+    ing = ''
+    if u.get('ingredients'):
+        ing = ('      <h3>Ingredients</h3>\n      <p>' + esc(u['ingredients']) + '</p>\n'
+               '      <p><strong>' + esc(u['contains']) + '</strong></p>\n')
+    return ('\n<section class="howto section-shell" id="use">\n  <h2 class="shout">How to use.</h2>\n'
+            '  <div class="howto-grid">\n'
+            '    <div class="howto-steps ' + p['tint'] + '">\n      <h3>Directions</h3>\n      <ol>\n' + li(u['steps']) + '\n      </ol>\n    </div>\n'
+            '    <div class="howto-pack">\n' + ing +
+            '      <h3>Read this first</h3>\n      <ul>\n' + li(u['warn']) + '\n      </ul>\n'
+            '      <p class="sheet-note">Always follow the label instructions on the pack.</p>\n    </div>\n  </div>\n</section>\n')
+
+
 def datasheet(p):
     s = SHEETS.get(p['id'])
     if not s:
@@ -253,6 +300,9 @@ def specs_list(p):
     items = '\n'.join('        <li>' + esc(x) + '</li>' for x in parts)
     more = ('      <p class="sheet-link"><a class="text-link" href="#specs">All the tech specs</a></p>\n'
             if p['id'] in SHEETS else '')
+    if p['id'] in USE:
+        more += ('      <p class="sheet-link"><a class="text-link" href="#use">' +
+                 ('Directions and ingredients' if 'ingredients' in USE[p['id']] else 'Directions') + '</a></p>\n')
     return '      <ul class="product-specs">\n' + items + '\n      </ul>\n' + more
 
 
@@ -349,7 +399,7 @@ for p in products:
         name=esc(p['name']), alt=esc(p['alt']), code=esc(p['code']), cat_label=p['cat_label'],
         cat=p['category'], cat_lower=p['cat_label'].lower(), lede=esc(p['lede']),
         specs=specs_list(p), gallery=gallery(p), figcaption=figcaption(p),
-        related=datasheet(p) + related(p, products),
+        related=datasheet(p) + howto(p) + related(p, products),
         reviews='',        # customer reviews made claims for us; see _reviews.py
         tint=p['tint'], pid=p['id'],
         subject=subject)
